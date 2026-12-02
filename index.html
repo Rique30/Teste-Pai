@@ -322,6 +322,52 @@ dialog h2+.sub{margin:-6px 0 14px!important}
 details.hist-nf{margin-top:8px;font-size:.85rem}
 details.hist-nf summary{cursor:pointer;color:var(--accent);font-weight:500;font-size:.8rem}
 details.hist-nf .hist{margin-top:6px}
+/* starlink */
+#starlinkView .sl-wrap{display:flex;flex-direction:column;gap:18px}
+.sl-params{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.sl-params label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted)}
+.sl-params input{width:110px;font-family:var(--f-mono);text-align:right}
+.sl-params .sub{flex:1 1 260px;margin:0}
+table.sl{border-collapse:collapse;width:max-content;min-width:100%;font:500 14px/1.35 "Inter",var(--f-body);font-variant-numeric:tabular-nums;color:var(--ink)}
+.sl thead th{position:sticky;top:0;background:var(--side);color:#fff;font:600 12.5px/1.25 "Inter",var(--f-body);padding:10px 8px;text-align:right;vertical-align:bottom;z-index:2}
+.sl thead th.l{text-align:left}
+.sl thead th .gr{display:block;font-weight:500;font-size:11px;color:var(--side-ink);margin-bottom:2px}
+.sl td{border-bottom:1px solid var(--line);padding:0;text-align:right;white-space:nowrap}
+.sl td.c{padding:9px 8px}
+.sl td.l{text-align:left}
+.sl tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.sl tbody tr:not(.total):hover td,.sl tbody tr:not(.total):focus-within td{background:var(--accent-soft)}
+.sl td input{border:0;border-radius:0;background:transparent;width:100%;min-width:0;padding:9px 8px;font:inherit;color:var(--input,#0b3fd6);text-align:inherit;box-shadow:none}
+.sl td input:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--surface)}
+.sl td input:disabled{color:inherit}
+.sl td input[type=date]{text-align:left;width:132px}
+.sl td input[data-f=rate],.sl td input[data-f=pct]{width:78px}
+.sl td input[data-f=money],.sl td input[data-f=usd]{width:112px}
+.sl td input[data-f=text]{width:64px}
+.sl td.calc{min-width:96px}
+.sl td input::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer}
+.sl td input:hover::-webkit-calendar-picker-indicator{opacity:.5}
+.sl td.calc{color:var(--ink)}
+.sl td.pos{color:var(--ok)} .sl td.neg{color:var(--red)}
+.sl tr.total td{background:var(--head);border-top:2px solid var(--line-strong);font-weight:700;padding:10px 8px}
+.sl td.del{padding:0 6px}
+.sl td.del button{font:500 .78rem var(--f-body);border:0;background:none;color:var(--muted);cursor:pointer;padding:6px}
+.sl td.del button.sure{color:var(--red);font-weight:600}
+:root{--input:#0b3fd6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--input:#8fb2ff}}
+:root[data-theme="dark"]{--input:#8fb2ff}
+.sl-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted);align-items:center}
+.sl-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.sl-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.sl-info{grid-template-columns:1fr}}
+.sl-form{width:100%;border-collapse:collapse;font-size:.85rem}
+.sl-form td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sl-form td:first-child{font-weight:600;white-space:nowrap}
+.sl-form code{font:500 .8rem var(--f-mono);color:var(--accent)}
+.sl-info>*,.sl-wrap>*{min-width:0}
+.sl-params label{flex:none}
+.sl-obs{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:.86rem}
+@media (max-width:520px){#slResumo strong{font-size:1.1rem}}
 /* equipe */
 body.papel-operador .so-admin{display:none!important}
 .equipe-acoes{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
@@ -383,6 +429,7 @@ body.papel-operador .so-admin{display:none!important}
         <button type="button" role="tab" title="OS" id="tabFichas" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="lbl">OS</span></button>
         <button type="button" role="tab" title="Nota Fiscal" id="tabNotas" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="lbl">Nota Fiscal</span></button>
         <button type="button" role="tab" title="Monitor" id="tabMonitor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lbl">Monitor</span></button>
+        <button type="button" role="tab" title="Starlink" id="tabStarlink" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 0 1 8-8"/><path d="M4 13a13 13 0 0 1 13-9"/><circle cx="5" cy="19" r="1.5"/><path d="M13 20l6-6M16 21l4-4"/></svg><span class="lbl">Starlink</span></button>
         <button type="button" role="tab" title="Equipe" id="tabEquipe" aria-selected="false" class="so-admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lbl">Equipe</span></button>
       </div>
     </nav>
@@ -416,6 +463,37 @@ body.papel-operador .so-admin{display:none!important}
           <div class="sheet-scroll" style="box-shadow:none"><table class="mini" id="equipeTabela"></table></div>
           <div class="row-actions"><button class="btn primary" type="button" id="btnNovoMembro">+ Novo membro</button></div>
         </section>
+      </section>
+
+      <section id="starlinkView" hidden>
+        <div class="sl-wrap">
+          <div class="resumo" id="slResumo"></div>
+          <section class="card">
+            <h2>Parâmetros <small>valem para todas as faturas</small></h2>
+            <div class="sl-params">
+              <label for="slIof">IOF sobre a fatura<input id="slIof" inputmode="decimal"></label>
+              <label for="slSpread">Spread padrão do banco<input id="slSpread" inputmode="decimal"></label>
+              <p class="sub">O spread é somado ao dólar de venda. Uma fatura com o spread em branco usa o padrão; preencha só quando aquela fatura teve outro.</p>
+            </div>
+          </section>
+          <div class="sheet-tools">
+            <div class="sl-legend"><span><i style="background:var(--input)"></i>Azul: você digita</span><span><i style="background:var(--ink)"></i>Preto: calculado pela fórmula</span><span><i style="background:var(--ok)"></i>Resultado positivo</span><span><i style="background:var(--red)"></i>Resultado negativo</span></div>
+            <span class="count" id="slCount"></span>
+            <button class="btn primary" type="button" id="btnSlNova">+ Nova fatura</button>
+          </div>
+          <div class="sheet-scroll"><table class="sl" id="slTabela"></table></div>
+          <section class="card"><h2>Resumo por ano <small>pela data de emissão da NF</small></h2><div class="sheet-scroll" style="box-shadow:none"><table class="mini" id="slAnos"></table></div></section>
+          <div class="sl-info">
+            <section class="card"><h2>Como cada coluna é calculada</h2><table class="sl-form" id="slFormulas"></table></section>
+            <section class="card"><h2>Observações</h2><ul class="sl-obs">
+              <li>Fatura 1 (uso de 28/02/25 a 27/03/25): na planilha original o dólar dessa fatura ficou sem spread, porque a fórmula apontava para uma célula vazia. Aqui ela está com 0% para os valores baterem. Se o certo for o padrão, apague o 0 do spread dessa linha.</li>
+              <li>Fatura 9 (NF 1998, 28/10/25) não teve fatura em dólar. O total pago foi digitado direto (R$ 4.350,03), e o restante do PG TB é o valor pago ao Silvio.</li>
+              <li>Fatura 21 (uso de 28/09/26 a 27/10/26): total pago de R$ 21.000,00 digitado, referente ao pagamento do TAPECEIRO (+ 791,89 de saldo em 28/10/26 − 21.000,00 = 20.208,11).</li>
+              <li>Os impostos mudaram em 2026: IMP passou de 16,5% para 21% a partir da NF de 05/05/26, e TB+IMP de 19,5% para 24% a partir da NF de 23/04/26. Cada fatura guarda o seu percentual.</li>
+              <li>Na soma de todas as faturas, o líquido recebido fica praticamente igual ao que foi pago (diferença de centavos).</li>
+            </ul></section>
+          </div>
+        </div>
       </section>
 
       <section id="monitorView" hidden>
@@ -849,10 +927,10 @@ $("#nfFiltro").addEventListener("change",renderNotas);
 function setView(v){
   document.body.classList.toggle("view-planilha",v==="planilha");
   if(v!=="planilha") maximizar(false);
-  view=v; $("#sheetView").hidden=v!=="planilha"; $("#fichasView").hidden=v!=="fichas"; $("#notasView").hidden=v!=="notas"; $("#monitorView").hidden=v!=="monitor"; $("#equipeView").hidden=v!=="equipe"; $("#tabEquipe").setAttribute("aria-selected",v==="equipe");
+  view=v; $("#sheetView").hidden=v!=="planilha"; $("#fichasView").hidden=v!=="fichas"; $("#notasView").hidden=v!=="notas"; $("#monitorView").hidden=v!=="monitor"; $("#starlinkView").hidden=v!=="starlink"; $("#tabStarlink").setAttribute("aria-selected",v==="starlink"); $("#equipeView").hidden=v!=="equipe"; $("#tabEquipe").setAttribute("aria-selected",v==="equipe");
   $("#tabMonitor").setAttribute("aria-selected",v==="monitor");
   $("#tabPlanilha").setAttribute("aria-selected",v==="planilha"); $("#tabFichas").setAttribute("aria-selected",v==="fichas"); $("#tabNotas").setAttribute("aria-selected",v==="notas");
-  const T={planilha:["Planilha","Planilha de serviços"],fichas:["OS","Ordens de serviço"],notas:["Nota Fiscal","Notas fiscais"],monitor:["Monitor","Monitor do sistema"],equipe:["Equipe","Equipe e acessos"]}[v];
+  const T={planilha:["Planilha","Planilha de serviços"],fichas:["OS","Ordens de serviço"],notas:["Nota Fiscal","Notas fiscais"],monitor:["Monitor","Monitor do sistema"],starlink:["Starlink","Faturas Starlink"],equipe:["Equipe","Equipe e acessos"]}[v];
   $("#viewCrumb").textContent=T[0]; $("#viewTitle").textContent=T[1];
   try{ localStorage.setItem("hangar-view",v); }catch(_){}
   render();
@@ -861,7 +939,138 @@ $("#tabPlanilha").addEventListener("click",()=>setView("planilha"));
 $("#tabFichas").addEventListener("click",()=>setView("fichas"));
 $("#tabNotas").addEventListener("click",()=>setView("notas"));
 $("#tabMonitor").addEventListener("click",()=>setView("monitor"));
+$("#tabStarlink").addEventListener("click",()=>setView("starlink"));
 $("#tabEquipe").addEventListener("click",()=>setView("equipe"));
+
+// --- starlink ---
+const SL_PADRAO=[{"id":"sl-01","inicio":"2025-02-28","fim":"2025-03-27","emissao":"2025-04-23","nf":"1767","dolar":5.8488,"spread":0,"usd":2000,"silvio":0,"valorNf":16562.16,"pImp":0.165,"pTbImp":0.195},{"id":"sl-02","inicio":"2025-03-28","fim":"2025-04-27","emissao":"2025-05-13","nf":"1810","dolar":5.766,"spread":null,"usd":2000,"silvio":0,"valorNf":15178.28,"pImp":0.165,"pTbImp":0.195},{"id":"sl-03","inicio":"2025-04-28","fim":"2025-05-27","emissao":"2025-06-13","nf":"1833","dolar":5.6681,"spread":null,"usd":2000,"silvio":0,"valorNf":16740.44,"pImp":0.165,"pTbImp":0.195},{"id":"sl-04","inicio":"2025-05-28","fim":"2025-06-27","emissao":"2025-06-13","nf":"1833","dolar":5.6936,"spread":null,"usd":2000,"silvio":0,"valorNf":16464.78,"pImp":0.165,"pTbImp":0.195},{"id":"sl-05","inicio":"2025-06-28","fim":"2025-07-27","emissao":"2025-07-15","nf":"1883","dolar":5.4759,"spread":null,"usd":2000,"silvio":0,"valorNf":16048.92,"pImp":0.165,"pTbImp":0.195},{"id":"sl-06","inicio":"2025-07-28","fim":"2025-08-27","emissao":"2025-08-15","nf":"1910","dolar":5.5877,"spread":null,"usd":2300,"silvio":0,"valorNf":17143.6,"pImp":0.165,"pTbImp":0.195},{"id":"sl-07","inicio":"2025-08-28","fim":"2025-09-27","emissao":"2025-09-12","nf":"1941","dolar":5.4115,"spread":null,"usd":3100,"silvio":0,"valorNf":21768.71,"pImp":0.165,"pTbImp":0.195},{"id":"sl-08","inicio":"2025-09-28","fim":"2025-10-27","emissao":"2025-10-20","nf":"1997","dolar":5.3445,"spread":null,"usd":2000,"silvio":0,"valorNf":14315.01,"pImp":0.165,"pTbImp":0.195},{"id":"sl-09","inicio":"","fim":"","emissao":"2025-10-28","nf":"1998","dolar":5.3445,"spread":null,"usd":null,"silvio":5586.485,"valorNf":12343.5,"pImp":0.165,"pTbImp":0.195,"totalFixo":4350.0325},{"id":"sl-10","inicio":"2025-10-28","fim":"2025-11-27","emissao":"2025-11-04","nf":"2020","dolar":5.369,"spread":null,"usd":4100,"silvio":0,"valorNf":22122.77,"pImp":0.165,"pTbImp":0.195},{"id":"sl-11","inicio":"2025-11-28","fim":"2025-12-27","emissao":"2026-01-16","nf":"2086","dolar":5.3338,"spread":null,"usd":2000,"silvio":0,"valorNf":14475.13,"pImp":0.165,"pTbImp":0.195},{"id":"sl-12","inicio":"2025-12-28","fim":"2026-01-27","emissao":"2026-01-16","nf":"2086","dolar":5.5413,"spread":null,"usd":2300,"silvio":0,"valorNf":17224.53,"pImp":0.165,"pTbImp":0.195},{"id":"sl-13","inicio":"2026-01-27","fim":"2026-02-27","emissao":"2026-02-12","nf":"2129","dolar":5.1838,"spread":null,"usd":2600,"silvio":0,"valorNf":18431.24,"pImp":0.165,"pTbImp":0.195},{"id":"sl-14","inicio":"2026-02-28","fim":"2026-03-27","emissao":"2026-03-20","nf":"2152","dolar":5.1495,"spread":null,"usd":2000,"silvio":0,"valorNf":14727.78,"pImp":0.165,"pTbImp":0.195},{"id":"sl-15","inicio":"2026-03-28","fim":"2026-04-27","emissao":"2026-04-23","nf":"2179","dolar":5.2376,"spread":null,"usd":3700,"silvio":0,"valorNf":24227.9,"pImp":0.165,"pTbImp":0.24},{"id":"sl-16","inicio":"2026-04-28","fim":"2026-05-27","emissao":"2026-05-05","nf":"2201","dolar":4.9878,"spread":null,"usd":2000,"silvio":0,"valorNf":18589.66,"pImp":0.21,"pTbImp":0.24},{"id":"sl-17","inicio":"2026-05-28","fim":"2026-06-27","emissao":"2026-06-17","nf":"2231","dolar":5.0517,"spread":null,"usd":2000,"silvio":0,"valorNf":15633.15,"pImp":0.21,"pTbImp":0.24},{"id":"sl-18","inicio":"2026-06-28","fim":"2026-07-27","emissao":"2026-07-22","nf":"2250","dolar":5.1695,"spread":null,"usd":2200,"silvio":4800,"valorNf":26646.71,"pImp":0.21,"pTbImp":0.24},{"id":"sl-19","inicio":"2026-07-28","fim":"2026-08-27","emissao":"2026-08-11","nf":"2266","dolar":5.1177,"spread":null,"usd":5500,"silvio":0,"valorNf":20101.64,"pImp":0.21,"pTbImp":0.24},{"id":"sl-20","inicio":"2026-08-28","fim":"2026-09-27","emissao":"2026-09-21","nf":"18","dolar":5.2005,"spread":null,"usd":1900,"silvio":0,"valorNf":24513.17,"pImp":0.21,"pTbImp":0.24},{"id":"sl-21","inicio":"2026-09-28","fim":"2026-10-27","emissao":"2026-10-19","nf":"","dolar":5.2132,"spread":null,"usd":null,"silvio":0,"valorNf":29636.32,"pImp":0.21,"pTbImp":0.24,"totalFixo":21000},{"id":"sl-22","inicio":"2026-10-28","fim":"2026-11-27","emissao":"2026-11-17","nf":"83","dolar":5.342,"spread":null,"usd":4000,"silvio":0,"valorNf":31485.8,"pImp":0.21,"pTbImp":0.24},{"id":"sl-23","inicio":"2026-11-28","fim":"2026-12-27","emissao":"2026-12-05","nf":"","dolar":5.543,"spread":null,"usd":4216.67,"silvio":0,"valorNf":33103.44,"pImp":0.21,"pTbImp":0.24}].map((r,i)=>({...r,ordem:i+1}));
+let slCfg={iof:0.035,spread:0.04}, slRows=SL_PADRAO.map(r=>({...r})), slSemeado=false;
+const nBR=(v,d)=>new Intl.NumberFormat("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const pctBR=v=>v==null||v===""?"":nBR(v*100,1)+"%";
+const moneyBR=v=>v==null?"":(Math.abs(v)<0.005?"–":(v<0?"("+nBR(-v,2)+")":nBR(v,2)));
+const parseBR=s=>{ s=String(s??"").replace(/[R$US%\s]/g,""); if(!s) return null; if(s.includes(",")) s=s.replace(/\./g,"").replace(",","."); const n=Number(s); return Number.isFinite(n)?n:NaN; };
+const slOrd=()=>[...slRows].sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+function slCalc(r){
+  const sp=r.spread==null?slCfg.spread:r.spread, dS=(Number(r.dolar)||0)*(1+sp);
+  const temUsd=r.usd!=null&&r.usd!=="";
+  const fat=temUsd?r.usd*dS:null, iof=temUsd?fat*slCfg.iof:null;
+  const total=temUsd?fat+iof:(Number(r.totalFixo)||0), pg=total+(Number(r.silvio)||0);
+  const nf=Number(r.valorNf)||0, imp=nf*(Number(r.pImp)||0), tbimp=nf*(Number(r.pTbImp)||0);
+  return {sp,dS,fat,iof,total,pg,nf,imp,tbimp,tb:tbimp-imp,liq:nf-tbimp,res:nf-tbimp-pg};
+}
+const SL_COLS=[
+  // [chave, título, grupo, tipo: in=digitado / calc, formato]
+  ["n","Nº","","n"],["inicio","Início uso","Período","in","date"],["fim","Fim uso","Período","in","date"],["emissao","Emissão NF","Nota fiscal","in","date"],["nf","Nº NF","Nota fiscal","in","text"],
+  ["dolar","Dólar venda","Câmbio","in","rate"],["spread","Spread","Câmbio","in","pct"],["dS","Dólar c/ spread","Câmbio","calc","rate"],
+  ["usd","Fatura US$","Fatura Starlink","in","usd"],["fat","Fatura R$","Fatura Starlink","calc","money"],["iof","IOF","Fatura Starlink","calc","money"],["total","Total pago","Fatura Starlink","calc","money"],
+  ["silvio","Silvio","Pagamentos","in","money"],["pg","PG TB","Pagamentos","calc","money"],
+  ["valorNf","Valor NF","Nota fiscal","in","money"],["pImp","% IMP","Impostos","in","pct"],["imp","IMP","Impostos","calc","money"],["pTbImp","% TB+IMP","Impostos","in","pct"],["tbimp","TB+IMP","Impostos","calc","money"],["tb","TB","Impostos","calc","money"],
+  ["liq","Líquido","Resultado","calc","money"],["res","Resultado","Resultado","calc","money"]
+];
+function slFmt(v,f){ if(v==null||v==="") return ""; if(f==="money") return moneyBR(v); if(f==="usd") return "US$ "+nBR(v,2); if(f==="rate") return nBR(v,4); if(f==="pct") return pctBR(v); return String(v); }
+function renderStarlink(){
+  if(view!=="starlink") return;
+  if(!$("#starlinkView").contains(document.activeElement)){
+    $("#slIof").value=pctBR(slCfg.iof); $("#slSpread").value=pctBR(slCfg.spread);
+  }
+  const dis=canWrite?"":"disabled", rows=slOrd(), T={};
+  const somar=["usd","fat","iof","total","silvio","pg","valorNf","imp","tbimp","tb","liq","res"];
+  somar.forEach(k=>T[k]=0);
+  let body="";
+  rows.forEach((r,i)=>{
+    const c=slCalc(r), v={...r,...c,n:i+1};
+    if(r.usd==null||r.usd==="") v.usd=null;
+    somar.forEach(k=>T[k]+=Number(k in c?c[k]:r[k])||0);
+    body+=`<tr data-id="${esc(r.id)}">`+SL_COLS.map(([k,,,t,f])=>{
+      if(t==="n") return `<td class="c l">${i+1}</td>`;
+      if(t==="calc"){ const cls=k==="res"?(c.res>0.004?" pos":c.res<-0.004?" neg":""):""; return `<td class="c calc${cls}">${slFmt(k==="total"&&!(r.usd!=null&&r.usd!=="")?c.total:v[k],f)}</td>`; }
+      if(f==="date") return `<td class="l"><input type="date" data-f="date" data-k="${k}" value="${esc(r[k]||"")}" ${dis} aria-label="${k} fatura ${i+1}"></td>`;
+      if(f==="text") return `<td><input data-f="text" data-k="${k}" value="${esc(r[k]||"")}" ${dis} aria-label="NF fatura ${i+1}"></td>`;
+      const val=k==="spread"&&r.spread==null?"":slFmt(r[k],f==="usd"?"num2":f==="money"?"num2":f);
+      return `<td><input data-f="${f}" data-k="${k}" inputmode="decimal" value="${esc(f==="usd"||f==="money"?(r[k]==null||r[k]===""?"":nBR(r[k],2)):val)}" ${k==="spread"?`placeholder="${pctBR(slCfg.spread)}"`:""} ${dis} aria-label="${k} fatura ${i+1}"></td>`;
+    }).join("")+`<td class="del so-admin"><button type="button" data-del-sl="${esc(r.id)}" ${dis}>Excluir</button></td></tr>`;
+  });
+  const grupos=[]; SL_COLS.forEach(([,,g])=>{ const l=grupos[grupos.length-1]; if(l&&l[0]===g) l[1]++; else grupos.push([g,1]); });
+  const head=`<thead><tr>${SL_COLS.map(([k,t,g,,f])=>`<th class="${f==="date"||k==="n"?"l":""}">${esc(t)}</th>`).join("")}<th class="so-admin"></th></tr></thead>`;
+  const tot=`<tr class="total">${SL_COLS.map(([k,,,t,f],j)=>j===0?`<td class="l" colspan="1">TOTAL</td>`:`<td class="${k==="res"?(T.res>0.004?"pos":T.res<-0.004?"neg":""):""}">${k in T?slFmt(T[k],f):""}</td>`).join("")}<td class="so-admin"></td></tr>`;
+  $("#slTabela").innerHTML=head+`<tbody>${body}${tot}</tbody>`;
+  $("#slCount").textContent=`${rows.length} ${rows.length===1?"fatura":"faturas"}`;
+  $("#slResumo").innerHTML=`<div><span>Notas fiscais emitidas</span><strong>${brl(T.valorNf)}</strong></div>
+    <div><span>PG TB (total pago)</span><strong>${brl(T.pg)}</strong></div>
+    <div><span>Impostos + TB</span><strong>${brl(T.tbimp)}</strong></div>
+    <div><span>Resultado (líquido − pago)</span><strong style="color:${T.res<-0.004?"var(--red)":T.res>0.004?"var(--ok)":"inherit"}">${brl(T.res)}</strong></div>`;
+  // por ano
+  const anos=new Map();
+  rows.forEach(r=>{ const a=(r.emissao||r.inicio||"").slice(0,4)||"Sem data"; const c=slCalc(r); const x=anos.get(a)||{n:0,usd:0,total:0,silvio:0,pg:0,nf:0,imp:0,tb:0,liq:0,res:0};
+    x.n++; x.usd+=Number(r.usd)||0; x.total+=c.total; x.silvio+=Number(r.silvio)||0; x.pg+=c.pg; x.nf+=c.nf; x.imp+=c.imp; x.tb+=c.tb; x.liq+=c.liq; x.res+=c.res; anos.set(a,x); });
+  const L=[...anos.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const lin=(a,x,b)=>`<tr${b?' style="font-weight:700"':""}><td>${esc(a)}</td><td class="num">${x.n}</td><td class="num">US$ ${nBR(x.usd,2)}</td><td class="num">${brl(x.total)}</td><td class="num">${brl(x.silvio)}</td><td class="num">${brl(x.pg)}</td><td class="num">${brl(x.nf)}</td><td class="num">${brl(x.imp)}</td><td class="num">${brl(x.tb)}</td><td class="num">${brl(x.liq)}</td><td class="num" style="color:${x.res<-0.004?"var(--red)":x.res>0.004?"var(--ok)":"inherit"}">${brl(x.res)}</td></tr>`;
+  const soma=L.reduce((s,[,x])=>{ for(const k in x) s[k]=(s[k]||0)+x[k]; return s; },{});
+  $("#slAnos").innerHTML=`<thead><tr><th>Ano</th><th style="text-align:right">Faturas</th><th style="text-align:right">Fatura US$</th><th style="text-align:right">Total pago</th><th style="text-align:right">Silvio</th><th style="text-align:right">PG TB</th><th style="text-align:right">Valor NF</th><th style="text-align:right">IMP</th><th style="text-align:right">TB</th><th style="text-align:right">Líquido</th><th style="text-align:right">Resultado</th></tr></thead><tbody>${L.map(([a,x])=>lin(a,x)).join("")}${L.length>1?lin("Total",soma,true):""}</tbody>`;
+}
+$("#slFormulas").innerHTML=[
+  ["Dólar c/ spread","Dólar venda × (1 + Spread)","Dólar cobrado no cartão, com o spread do Santander."],
+  ["Fatura R$","Fatura US$ × Dólar c/ spread","Valor da fatura Starlink convertido para reais."],
+  ["IOF","Fatura R$ × IOF","IOF sobre compra internacional (parâmetro acima)."],
+  ["Total pago","Fatura R$ + IOF","Custo da fatura no cartão. Sem fatura em dólar, é o valor digitado."],
+  ["PG TB","Total pago + Silvio","Tudo o que foi desembolsado no mês."],
+  ["IMP","Valor NF × % IMP","Impostos sobre a nota fiscal."],
+  ["TB+IMP","Valor NF × % TB+IMP","Impostos mais a taxa TB."],
+  ["TB","TB+IMP − IMP","Taxa TB isolada (3%)."],
+  ["Líquido","Valor NF − TB+IMP","O que sobra da nota depois de impostos e TB."],
+  ["Resultado","Líquido − PG TB","Sobra (verde) ou falta (vermelho) no mês."]
+].map(([a,b,c])=>`<tr><td>${a}</td><td><code>${esc(b)}</code><div class="sub" style="margin-top:3px">${c}</div></td></tr>`).join("");
+function slSalvar(r){ if(live&&canWrite) db.collection("starlink").doc(r.id).set(r).catch(()=>notice("Não foi possível salvar a fatura agora. Tente de novo em instantes.")); }
+$("#slTabela").addEventListener("change",e=>{
+  const inp=e.target.closest("input[data-k]"); if(!inp||!canWrite) return;
+  const r=slRows.find(x=>x.id===inp.closest("tr").dataset.id); if(!r) return;
+  const k=inp.dataset.k, col=SL_COLS.find(c=>c[0]===k), f=col[4];
+  let v;
+  if(f==="date"||f==="text") v=inp.value.trim();
+  else { v=parseBR(inp.value); if(Number.isNaN(v)){ notice("Digite só números, por exemplo 5,8488 ou 16,5%."); renderStarlink(); return; } if(f==="pct"&&v!=null) v=v/100; }
+  if(k==="usd"&&v==null&&r.totalFixo==null) r.totalFixo=slCalc(r).total;
+  r[k]=v; notice(""); slSalvar(r); renderStarlink();
+});
+$("#slTabela").addEventListener("click",e=>{
+  const b=e.target.closest("[data-del-sl]"); if(!b||!canWrite) return;
+  if(!b.classList.contains("sure")){ b.classList.add("sure"); b.textContent="Confirmar"; setTimeout(()=>{ if(b.isConnected){ b.classList.remove("sure"); b.textContent="Excluir"; } },4000); return; }
+  const id=b.dataset.delSl; slRows=slRows.filter(x=>x.id!==id);
+  if(live) db.collection("starlink").doc(id).delete().catch(()=>notice("Não foi possível excluir agora."));
+  renderStarlink();
+});
+$("#btnSlNova").addEventListener("click",()=>{
+  if(!canWrite) return;
+  const ult=slOrd().at(-1)||{};
+  const r={id:"sl-"+Date.now().toString(36),ordem:(ult.ordem||0)+1,inicio:"",fim:"",emissao:"",nf:"",dolar:ult.dolar??null,spread:null,usd:null,silvio:0,valorNf:null,pImp:ult.pImp??0.21,pTbImp:ult.pTbImp??0.24};
+  slRows.push(r); slSalvar(r); renderStarlink();
+  setTimeout(()=>{ const i=$(`#slTabela tr[data-id="${r.id}"] input[data-k="inicio"]`); i?.focus(); i?.scrollIntoView({block:"nearest"}); },0);
+});
+for(const [id,k] of [["#slIof","iof"],["#slSpread","spread"]]) $(id).addEventListener("change",e=>{
+  if(!canWrite) return; const v=parseBR(e.target.value);
+  if(v==null||Number.isNaN(v)){ notice("Digite o percentual, por exemplo 3,5%."); renderStarlink(); return; }
+  slCfg[k]=v/100; notice(""); if(live) db.doc("config/starlink").set(slCfg).catch(()=>notice("Não foi possível salvar o parâmetro agora."));
+  renderStarlink();
+});
+function slPlanilhaExcel(wb){
+  const rows=slOrd(), n=rows.length, H=["Nº","Início uso","Fim uso","Emissão NF","Nº NF","Dólar venda","Spread","Dólar c/ spread","Fatura US$","Fatura R$","IOF","Total pago","Silvio","PG TB","Valor NF","% IMP","IMP","% TB+IMP","TB+IMP","TB","Líquido","Resultado","","Parâmetro","Valor"];
+  const aoa=[H];
+  rows.forEach((r,i)=>{ const c=slCalc(r); aoa.push([i+1,r.inicio?dataBR(r.inicio):"",r.fim?dataBR(r.fim):"",r.emissao?dataBR(r.emissao):"",r.nf||"",Number(r.dolar)||0,c.sp,c.dS,r.usd??"",c.fat??"",c.iof??"",c.total,Number(r.silvio)||0,c.pg,c.nf,Number(r.pImp)||0,c.imp,Number(r.pTbImp)||0,c.tbimp,c.tb,c.liq,c.res]); });
+  aoa.push(["TOTAL"]);
+  const ws=XLSX.utils.aoa_to_sheet(aoa), A=(col,row)=>col+row;
+  ws["X2"]={t:"s",v:"IOF"}; ws["Y2"]={t:"n",v:slCfg.iof,z:"0.0%"}; ws["X3"]={t:"s",v:"Spread padrão"}; ws["Y3"]={t:"n",v:slCfg.spread,z:"0.0%"};
+  const F=(addr,f,z)=>{ const c=ws[addr]||(ws[addr]={t:"n",v:0}); c.f=f; if(z) c.z=z; };
+  const M='#,##0.00;(#,##0.00);"-"';
+  rows.forEach((r,i)=>{ const x=i+2, temUsd=r.usd!=null&&r.usd!=="";
+    if(r.spread==null) F(A("G",x),"$Y$3"); ws[A("G",x)].z="0.0%";
+    F(A("H",x),`F${x}*(1+G${x})`,"0.0000"); ws[A("F",x)].z="0.0000";
+    if(temUsd){ ws[A("I",x)].z='"US$" #,##0.00'; F(A("J",x),`I${x}*H${x}`,M); F(A("K",x),`J${x}*$Y$2`,M); F(A("L",x),`J${x}+K${x}`,M); } else ws[A("L",x)].z=M;
+    ws[A("M",x)].z=M; F(A("N",x),`L${x}+M${x}`,M); ws[A("O",x)].z=M; ws[A("P",x)].z="0.0%"; F(A("Q",x),`O${x}*P${x}`,M); ws[A("R",x)].z="0.0%";
+    F(A("S",x),`O${x}*R${x}`,M); F(A("T",x),`S${x}-Q${x}`,M); F(A("U",x),`O${x}-S${x}`,M); F(A("V",x),`U${x}-N${x}`,M); });
+  const t=n+2; for(const col of ["I","J","K","L","M","N","O","Q","S","T","U","V"]) F(A(col,t),`SUM(${col}2:${col}${n+1})`,col==="I"?'"US$" #,##0.00':M);
+  ws["!ref"]=`A1:Y${t}`;
+  ws["!cols"]=[5,11,11,11,8,10,8,12,13,13,11,13,11,13,13,8,12,9,12,11,13,13,3,14,9].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws,"Starlink");
+}
 
 // --- monitor ---
 function barras(mapa,fmt){
@@ -908,9 +1117,9 @@ function renderKpis(){
     <div><span>Em andamento</span><strong>${pend}</strong><em>aguardando confirmação ou pagamento</em></div>
     <div><span>Concluídas</span><strong>${conc}</strong><em>confirmadas e pagas</em></div>
     <div><span>Faturado</span><strong>${brl(fat)}</strong><em>${semNota} OS ainda sem nota</em></div>`;
-  $("#kpis").hidden=view==="notas"||view==="monitor"||view==="equipe";
+  $("#kpis").hidden=view==="notas"||view==="monitor"||view==="equipe"||view==="starlink";
 }
-function render(){ renderList(); renderDetail(); if(!sheetFocused()) renderSheet(); renderNotas(); renderKpis(); renderMonitor(); renderEquipe(); }
+function render(){ renderList(); renderDetail(); if(!sheetFocused()) renderSheet(); renderNotas(); renderKpis(); renderMonitor(); renderEquipe(); renderStarlink(); }
 
 // --- gravação ---
 let writing=Promise.resolve();
@@ -1052,11 +1261,12 @@ function gerarPlanilha(){
   const r3=XLSX.utils.decode_range(ws3["!ref"]);
   for(let r=1;r<=r3.e.r;r++){ const c=ws3[XLSX.utils.encode_cell({r,c:8})]; if(c) c.z='"R$" #,##0.00'; }
   XLSX.utils.book_append_sheet(wb,ws3,"Notas fiscais");
+  slPlanilhaExcel(wb);
   return XLSX.write(wb,{bookType:"xlsx",type:"array"});
 }
 $("#btnExcel").addEventListener("click",async()=>{
   if(!window.XLSX){ notice("O gerador de Excel não carregou. Recarregue a página."); return; }
-  if(!items.length){ notice("Não há solicitações para exportar."); return; }
+  if(!items.length&&!slRows.length){ notice("Não há dados para exportar."); return; }
   const nome=`controle-servicos-aereos-${new Date().toISOString().slice(0,10)}.xlsx`;
   if(!window.claude){ XLSX.writeFile(XLSX.read(gerarPlanilha(),{type:"array"}),nome); return; }
   const dl=downloads||await window.claude.use("downloads").catch(()=>null);
@@ -1219,7 +1429,7 @@ try{ if(localStorage.getItem("cs-ajustar")==="1") setAjustar(true); }catch(_){}
 
 // --- início ---
 items=EXEMPLOS.map(x=>structuredClone(x)); selId=items[0]?.id||null;
-try{ const v=localStorage.getItem("hangar-view"); if(["fichas","notas","monitor","equipe"].includes(v)) view=v; }catch(_){}
+try{ const v=localStorage.getItem("hangar-view"); if(["fichas","notas","monitor","equipe","starlink"].includes(v)) view=v; }catch(_){}
 setView(view);
 
 (async()=>{
@@ -1239,6 +1449,12 @@ setView(view);
     renderNotas(); renderKpis(); renderMonitor();
     if(!$("#detail").contains(document.activeElement)) renderDetail();
   },()=>{});
+  slRows=[]; db.collection("starlink").onSnapshot(snap=>{
+    if(snap.empty&&canWrite&&!slSemeado){ slSemeado=true; slRows=SL_PADRAO.map(r=>({...r})); slRows.forEach(slSalvar); renderStarlink(); return; }
+    slSemeado=true; slRows=snap.docs.map(s=>({id:s.id,...structuredClone(s.data())}));
+    if(!$("#starlinkView").contains(document.activeElement)) renderStarlink();
+  },()=>{});
+  db.doc("config/starlink").onSnapshot(s=>{ if(s.exists){ const d=s.data(); if(typeof d.iof==="number") slCfg.iof=d.iof; if(typeof d.spread==="number") slCfg.spread=d.spread; renderStarlink(); } },()=>{});
   db.doc("config/checklist").onSnapshot(s=>{
     const l=s.exists?s.data().itens:null;
     if(Array.isArray(l)&&l.length) checkPadrao=[...l];
