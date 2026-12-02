@@ -10,7 +10,9 @@ Página para registrar ordens de serviço em aeroportos.
 - **Contas**: perfis Operador, Administrador e Desenvolvedor. O desenvolvedor tem tudo do administrador e a conta fica protegida: só outro desenvolvedor a altera ou remove. Enquanto não houver nenhum desenvolvedor, um administrador pode criar o primeiro na aba Equipe.
 - **Nova solicitação**: já mostra todos os serviços do checklist para marcar e permite informar a nota fiscal na criação.
 - **Nota Fiscal**: aba com todas as notas, com os serviços solicitados, resumo de emitidas/sem nota e total, busca e filtro. O botão **+ Nova nota fiscal** emite notas avulsas, sem vínculo com uma OS, que podem ser editadas e excluídas.
-- **Gerar Excel**: exporta um `.xlsx` com as abas *Serviços*, *Checklist* e *Notas fiscais* (usa [SheetJS](https://sheetjs.com/)).
+- **Starlink**: aba com as faturas da Starlink (dólar, spread, IOF, total pago, Silvio, nota fiscal, impostos, TB, líquido e resultado). Os campos em azul são editáveis e as colunas calculadas se refazem na hora; tem parâmetros de IOF e spread, totais, resumo por ano, explicação de cada fórmula e observações. Já vem com as 23 faturas da planilha *Starlink_02.12.26.xlsx*.
+- **Starlink**: aba com as faturas da Starlink (dólar, spread, IOF, total pago, Silvio, nota fiscal, impostos, TB, líquido e resultado). Os campos em azul são editáveis e as colunas calculadas se refazem na hora; tem parâmetros de IOF e spread, totais, resumo por ano, explicação de cada fórmula e observações. Já vem com as 23 faturas da planilha *Starlink_02.12.26.xlsx*.
+- **Gerar Excel**: exporta um `.xlsx` com as abas *Serviços*, *Checklist*, *Notas fiscais* e *Starlink* (esta com as fórmulas) (usa [SheetJS](https://sheetjs.com/)).
 
 ## Banco de dados do site (Vercel + Neon)
 

@@ -11,7 +11,7 @@ const URL_DB = process.env.HANGAR_DB_URL || process.env.DATABASE_URL || process.
 const sql = URL_DB ? neon(URL_DB) : null;
 const SEGREDO = process.env.SESSION_SECRET || crypto.createHash("sha256").update("hangar-os:" + URL_DB).digest();
 const SESSAO_HORAS = 12;
-const COLECOES = new Set(["solicitacoes", "notas", "config", "usuarios"]);
+const COLECOES = new Set(["solicitacoes", "notas", "config", "usuarios", "starlink"]);
 // campos de senha e sessão: só o servidor grava; o que vier da página é ignorado
 const CAMPOS_SENHA = ["salt", "iter", "hash", "trocarSenha", "senhaTrocadaEm", "sessaoVer"];
 const ITER = 600000; // PBKDF2-SHA256, como recomenda a OWASP
