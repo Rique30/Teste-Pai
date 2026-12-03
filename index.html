@@ -393,6 +393,10 @@ table.sheet{font:500 15px/1.4 "Inter",var(--f-body);color:var(--ink);font-varian
 .sheet td>input:hover,.sheet td>textarea:hover,.sheet td>select:hover,.sheet td.qtdcell input:hover,.sheet td.qtdcell select:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .sheet td>input:focus,.sheet td>textarea:focus,.sheet td>select:focus,.sheet td.qtdcell input:focus,.sheet td.qtdcell select:focus{outline:2px solid var(--accent);outline-offset:-3px;background:var(--surface)}
 .sheet .fixa-ult{box-shadow:none}
+/* célula travada: só libera para editar com dois cliques (passar o mouse ou um clique não muda nada) */
+.sheet td.trava,.sheet td.trava *{cursor:default}
+.sheet td.trava>input:hover,.sheet td.trava>textarea:hover,.sheet td.trava>select:hover,.sheet td.trava input:hover,.sheet td.trava select:hover{background:transparent}
+.sheet td.trava input::-webkit-calendar-picker-indicator{opacity:0}
 .duplo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 @media (max-width:640px){.duplo{grid-template-columns:1fr}}
 .duplo .status-sq{margin-bottom:0;align-items:flex-start}
@@ -1205,10 +1209,42 @@ function renderSheet0(){
     }).join("")}</tr>`).join("")}
     ${rows.length?"":`<tr><td class="rn"></td><td class="ro" colspan="${cols.length}">Nenhum serviço encontrado.</td></tr>`}</tbody>`;
   $("#sheet").querySelectorAll("textarea.cresce").forEach(crescer);
+  $("#sheet").querySelectorAll("tbody td:not(.rn)").forEach(travarCelula);
   // colunas congeladas: Data da OS e OS ficam paradas ao rolar para o lado
   const L=[38,38+cols[0].w];
   $("#sheet").querySelectorAll("tr").forEach(tr=>[1,2].forEach((k,j)=>{ const c=tr.children[k]; if(!c||c.colSpan>1) return; c.classList.add("fixa"); if(j===1) c.classList.add("fixa-ult"); c.style.left=L[j]+"px"; }));
 }
+// --- planilha: editar só com dois cliques ---
+function travarCelula(td){
+  if(!td.querySelector("input,textarea,select,button") && !td.dataset.discr) return;
+  td.classList.add("trava");
+  if(!td.title) td.title="Clique duas vezes para editar";
+  td.querySelectorAll("input:not([type=checkbox]),textarea").forEach(x=>x.readOnly=true);
+}
+function destravarCelula(td){
+  td.classList.remove("trava");
+  if(td.title==="Clique duas vezes para editar") td.removeAttribute("title");
+  td.querySelectorAll("input,textarea").forEach(x=>x.readOnly=false);
+  const campo=td.querySelector("input:not([type=checkbox]):not([disabled]),textarea:not([disabled]),select:not([disabled])");
+  if(campo){ campo.focus(); if(campo.select) campo.select(); else if(campo.showPicker) try{ campo.showPicker(); }catch(_){} return; }
+  // botão ou check: os dois cliques já fazem a ação
+  const alvo=td.querySelector("button:not([disabled]),input[type=checkbox]:not([disabled])")||(td.dataset.discr?td:null);
+  if(alvo) alvo.click();
+  setTimeout(()=>{ if(td.isConnected && !td.contains(document.activeElement)) travarCelula(td); },0);
+}
+// um clique ou o mouse passando por cima não fazem nada numa célula travada
+["mousedown","click"].forEach(tipo=>$("#sheet").addEventListener(tipo,e=>{
+  if(e.target.closest?.("td.trava")){ e.preventDefault(); e.stopPropagation(); }
+},true));
+$("#sheet").addEventListener("dblclick",e=>{ const td=e.target.closest?.("td.trava"); if(td){ e.preventDefault(); destravarCelula(td); } });
+// pelo teclado: Enter libera a célula; as outras teclas não mudam nada enquanto ela está travada
+$("#sheet").addEventListener("keydown",e=>{
+  const td=e.target.closest?.("td.trava"); if(!td) return;
+  if(e.key==="Enter"||e.key==="F2"){ e.preventDefault(); destravarCelula(td); }
+  else if(e.key!=="Tab" && !e.key.startsWith("Arrow")){ e.preventDefault(); }
+},true);
+// ao sair da célula ela trava de novo
+$("#sheet").addEventListener("focusout",e=>{ const td=e.target.closest?.("td"); if(td && !td.contains(e.relatedTarget)) travarCelula(td); });
 function crescer(t){ t.style.height="auto"; t.style.height=Math.max(42,t.scrollHeight)+"px"; }
 document.addEventListener("input",e=>{ if(e.target.matches?.("textarea.cresce")) crescer(e.target); });
 // data na planilha: digita só os números (051126) e as barras entram sozinhas → 05/11/26
