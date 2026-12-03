@@ -118,11 +118,14 @@ body.planilha-fit #btnFit{background:var(--accent);border-color:var(--accent);co
 /* indicadores */
 .kpis,.resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 #notasResumo{grid-template-columns:repeat(3,minmax(0,1fr))}
+#notasResumo button{font:inherit;color:inherit;text-align:left;cursor:pointer}
+#notasResumo button:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+#notasResumo button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
 .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kpis>div[style]{border-top:3px solid var(--k)}
 @media (max-width:900px){.kpis,.resumo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.kpis{grid-template-columns:1fr}}
-.kpis>div,.resumo>div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpis>div,.resumo>div,.resumo>button{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-width:0}
 .kpis span,.resumo span{font-size:.78rem;color:var(--muted)}
 .kpis strong,.resumo strong{font:600 1.45rem/1.15 var(--f-display);font-variant-numeric:tabular-nums}
 .kpis em{font-style:normal;font-size:.75rem;color:var(--muted)}
@@ -581,7 +584,7 @@ body.papel-operador .so-admin{display:none!important}
           <div class="resumo" id="notasResumo"></div>
           <div class="sheet-tools">
             <input id="nfBusca" placeholder="Buscar por nota, OS, local, prestador ou serviço">
-            <select id="nfFiltro" aria-label="Status do pagamento"><option value="">Todas</option><option value="proc">Processo de pagamento pendente</option><option value="pago">Pago</option><option value="pend">Pagamento pendente</option></select>
+            <select id="nfFiltro" aria-label="Status do pagamento"><option value="">Todas</option><option value="proc">Aguardando início do processo</option><option value="pend">Aguardando pagamento</option><option value="pago">Pagas</option></select>
             <button class="btn primary" id="btnNovaNf" type="button" style="margin-left:auto">+ Nova nota fiscal</button>
           </div>
           <div class="notas" id="notasList"></div>
@@ -1333,13 +1336,15 @@ function renderNotas(){
   const has=arr=>!q||arr.join(" ").toLowerCase().includes(q);
   // status do pagamento: da própria OS; nota sem OS vinculada conta como pagamento não iniciado
   const estAv=a=>osDe(a)?pagEstado(osDe(a)):0;
-  const passa=e=>!f||(f==="proc"&&e===0)||(f==="pago"&&e===2)||(f==="pend"&&e<2);
-  const rowsOs=items.filter(it=>!(!numNf(it.nf?.numero) && notas.some(a=>a.osId===it.id)) && passa(pagEstado(it)) && has([it.nf?.numero,it.numero,it.aeroporto,it.prestador,it.obs,...it.checklist.map(c=>c.t)]));
+  const passa=e=>!f||(f==="proc"&&e===0)||(f==="pend"&&e===1)||(f==="pago"&&e===2);
+  // todas as notas da lista (sem busca nem filtro), para os números do topo
+  const todasOs=items.filter(it=>!(!numNf(it.nf?.numero) && notas.some(a=>a.osId===it.id)));
+  const estados=[...todasOs.map(pagEstado),...notas.map(estAv)];
+  const rowsOs=todasOs.filter(it=>passa(pagEstado(it)) && has([it.nf?.numero,it.numero,it.aeroporto,it.prestador,it.obs,...it.checklist.map(c=>c.t)]));
   const rowsAv=notas.filter(a=>passa(estAv(a)) && has([a.numero,a.aeroporto,a.prestador,a.obs,...(a.servicos||[])]));
   const pagPill=e=>`<span class="pchip s${e}"><i></i>${["Processo de pagamento pendente","Em processo de pagamento","Pago"][e]}</span>`;
-  $("#notasResumo").innerHTML=`<div><span>OS com nota</span><strong>${items.filter(emitida).length}</strong></div>
-    <div><span>Notas criadas na aba</span><strong>${notas.length}</strong></div>
-    <div><span>OS sem nota</span><strong>${items.filter(it=>!emitida(it)).length}</strong></div>`;
+  const card=(v,t,n)=>`<button type="button" data-nfres="${v}" aria-pressed="${f===v}"><span>${t}</span><strong>${n}</strong></button>`;
+  $("#notasResumo").innerHTML=card("","Total de notas",estados.length)+card("proc","Aguardando início do processo",estados.filter(e=>e===0).length)+card("pend","Aguardando pagamento",estados.filter(e=>e===1).length);
   const cards=[
     ...rowsAv.map(a=>({ord:a.data||"",html:`<article>${avulsaDoc(a)}${arquivosCartao(a.anexo?[a.anexo]:[],"",dis)}${a.observacao?obsBox("nf-cartao","",a.observacao,"",""):""}
       <div class="nota-foot"><span style="display:flex;gap:6px;flex-wrap:wrap">${pagPill(estAv(a))}<span class="pill done">${osDe(a)?"Vinculada à "+esc(osDe(a).numero):"Avulsa"}${a.exemplo?" · exemplo":""}</span>${vencPill(a.vencimento)}</span>
@@ -1352,6 +1357,8 @@ function renderNotas(){
   ].sort((a,b)=>b.ord.localeCompare(a.ord));
   $("#notasList").innerHTML=cards.length?cards.map(c=>c.html).join(""):`<div class="empty">Nenhuma nota encontrada. Use <b>+ Nova nota fiscal</b> para emitir uma nota avulsa.</div>`;
 }
+// clicar num número do topo filtra a lista
+$("#notasResumo").addEventListener("click",e=>{ const b=e.target.closest("[data-nfres]"); if(!b) return; $("#nfFiltro").value=b.dataset.nfres; renderNotas(); });
 $("#notasList").addEventListener("click",e=>{
   const ax=e.target.closest("[data-anexo]"); if(ax){ abrirAnexo(ax.dataset.anexo); return; }
   const b=e.target.closest("[data-open]"); if(b){ selId=b.dataset.open; setView("fichas"); return; }
