@@ -419,6 +419,10 @@ details.obs-box>summary .dica{font-weight:400;font-size:.76rem;color:var(--muted
 details.obs-box textarea{border:0;border-top:1px solid var(--line);border-radius:0 0 6px 6px;min-height:72px}
 details.obs-box .obs-ler{padding:8px 12px;border-top:1px solid var(--line);font-size:.86rem;white-space:pre-wrap}
 .notas details.obs-box{margin-top:10px}
+/* observação dos cartões da aba Nota Fiscal: sempre aberta, com o texto à vista */
+.obs-fixa{border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);margin-top:10px}
+.obs-fixa>.obs-tit{padding:8px 12px 0;font:600 .84rem var(--f-body);color:var(--ink)}
+.obs-fixa>.obs-ler{padding:4px 12px 10px;font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
 #btnObs[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .tabs button .novo{width:8px;height:8px;border-radius:50%;background:#E5484D;margin-left:auto;flex:none}
 #dlgNovidades{width:min(640px,calc(100% - 32px))}
@@ -852,6 +856,7 @@ campoArquivoOs.addEventListener("change",async()=>{
 const obsPref=k=>{ try{ return localStorage.getItem("cs-obs-"+k); }catch(_){ return null; } };
 // a caixa de Observação sempre começa fechada (o aviso "tem texto" mostra quando há algo escrito)
 const obsAberta=()=>false;
+const obsFixa=texto=>`<div class="obs-fixa"><div class="obs-tit">Observação</div><div class="obs-ler">${esc(texto||"")}</div></div>`;
 function obsBox(k,id,texto,dis,dica){
   const tem=!!String(texto||"").trim();
   return `<details class="obs-box" data-obs="${k}" ${obsAberta(k,tem)?"open":""}><summary>Observação ${tem?'<span class="tem">tem texto</span>':""}<span class="dica">${dica||"clique para abrir ou fechar"}</span></summary>${id?`<textarea id="${id}" placeholder="Escreva uma observação" ${dis||""}>${esc(texto||"")}</textarea>`:`<div class="obs-ler">${esc(texto||"")}</div>`}</details>`;
@@ -1346,11 +1351,11 @@ function renderNotas(){
   const card=(v,t,n)=>`<button type="button" data-nfres="${v}" aria-pressed="${f===v}"><span>${t}</span><strong>${n}</strong></button>`;
   $("#notasResumo").innerHTML=card("","Total de notas",estados.length)+card("proc","Aguardando início do processo",estados.filter(e=>e===0).length)+card("pend","Aguardando pagamento",estados.filter(e=>e===1).length);
   const cards=[
-    ...rowsAv.map(a=>({ord:a.data||"",html:`<article>${avulsaDoc(a)}${arquivosCartao(a.anexo?[a.anexo]:[],"",dis)}${a.observacao?obsBox("nf-cartao","",a.observacao,"",""):""}
+    ...rowsAv.map(a=>({ord:a.data||"",html:`<article>${avulsaDoc(a)}${arquivosCartao(a.anexo?[a.anexo]:[],"",dis)}${a.observacao?obsFixa(a.observacao):""}
       <div class="nota-foot"><span style="display:flex;gap:6px;flex-wrap:wrap">${pagPill(estAv(a))}<span class="pill done">${osDe(a)?"Vinculada à "+esc(osDe(a).numero):"Avulsa"}${a.exemplo?" · exemplo":""}</span>${vencPill(a.vencimento)}</span>
       <span class="confirm" data-delwrap="${esc(a.id)}">${a.anexo?`<button type="button" class="open btn-anexo" data-anexo="${esc(a.anexo.id)}" title="${esc(a.anexo.nome)}">${CLIP}Ver arquivo</button>`:""}<button type="button" class="open" data-edit-nf="${esc(a.id)}" ${dis}>Editar</button><button type="button" class="open so-admin" data-del-nf="${esc(a.id)}" ${dis}>Excluir</button></span></div>
       <details class="hist-nf"><summary>Histórico (${(a.historico||[]).length})</summary>${histHtml(a.historico,"Sem registros ainda.")}</details></article>`})),
-    ...rowsOs.map(it=>({ord:it.nf?.data||it.data||"",html:`<article>${nfHtml(it)}${arquivosCartao(anexosDaOs(it),it.id,dis)}${it.obs?obsBox("nf-cartao","",it.obs,"",""):""}
+    ...rowsOs.map(it=>({ord:it.nf?.data||it.data||"",html:`<article>${nfHtml(it)}${arquivosCartao(anexosDaOs(it),it.id,dis)}${it.obs?obsFixa(it.obs):""}
       <div class="nota-foot"><span style="display:flex;gap:6px;flex-wrap:wrap">${pagPill(pagEstado(it))}<span class="pill ${emitida(it)||it.nfRec?"done":"pend"}">${emitida(it)?"Emitida":it.nfRec?"NF recebida (não lançada)":"Aguardando a nota fiscal"}</span>${vencPill(it.nf?.vencimento)}</span>
       <button type="button" class="open" data-open="${esc(it.id)}">Abrir OS</button></div>
       <details class="hist-nf"><summary>Histórico da OS (${(it.historico||[]).length})</summary>${histHtml(it.historico,"Sem registros ainda.")}</details></article>`}))
