@@ -870,10 +870,10 @@ function barras(mapa,fmt){
 }
 function renderMonitor(){
   if(view!=="monitor") return;
-  const h=hojeISO(), em7=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
-  const todas=[...items.filter(it=>it.nf?.numero).map(it=>({num:it.nf.numero,venc:it.nf.vencimento,valor:Number(it.nf.valor)||0,ref:it.numero,id:it.id,tipo:"os"})),
-    ...notas.map(a=>({num:a.numero,venc:a.vencimento,valor:Number(a.valor)||0,ref:osDe(a)?.numero||"Avulsa",id:a.osId||"",tipo:"nf"}))];
-  const venc=todas.filter(n=>n.venc&&n.venc<h), prox=todas.filter(n=>n.venc&&n.venc>=h&&n.venc<=em7);
+  const h=hojeISO(), em30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  const todas=[...items.filter(it=>it.nf?.numero).map(it=>({num:it.nf.numero,venc:it.nf.vencimento,valor:Number(it.nf.valor)||0,ref:it.numero,id:it.id,tipo:"os",pago:!!it.conf})),
+    ...notas.map(a=>({num:a.numero,venc:a.vencimento,valor:Number(a.valor)||0,ref:osDe(a)?.numero||"Avulsa",id:a.osId||"",tipo:"nf",pago:!!osDe(a)?.conf}))];
+  const pagas=todas.filter(n=>n.pago), prox=todas.filter(n=>!n.pago&&n.venc&&n.venc>=h&&n.venc<=em30);
   const porPrest=new Map(), porLocal=new Map();
   items.forEach(it=>{ const v=Number(it.valorOs)||0;
     for(const [m,k] of [[porPrest,it.prestador||"Sem prestador"],[porLocal,it.aeroporto||"Sem local"]]){ const x=m.get(k)||{v:0,n:0}; x.v+=v; x.n++; m.set(k,x); } });
@@ -886,14 +886,14 @@ function renderMonitor(){
       <div class="resumo">
         <div><span>Total das OS</span><strong>${brl(items.reduce((s,it)=>s+(Number(it.valorOs)||0),0))}</strong></div>
         <div><span>Total faturado (NF)</span><strong>${brl(todas.reduce((s,n)=>s+n.valor,0))}</strong></div>
-        <div><span>Notas vencidas</span><strong style="color:${venc.length?"var(--red)":"inherit"}">${venc.length} · ${brl(venc.reduce((s,n)=>s+n.valor,0))}</strong></div>
-        <div><span>Vencem em 7 dias</span><strong>${prox.length} · ${brl(prox.reduce((s,n)=>s+n.valor,0))}</strong></div>
+        <div><span>Notas pagas</span><strong style="color:${pagas.length?"var(--ok)":"inherit"}">${pagas.length} · ${brl(pagas.reduce((s,n)=>s+n.valor,0))}</strong></div>
+        <div><span>Vencem em 30 dias</span><strong>${prox.length} · ${brl(prox.reduce((s,n)=>s+n.valor,0))}</strong></div>
       </div>
     </section>
     <section class="card"><h2>Valor das OS por prestador</h2>${barras(porPrest,brl)}</section>
     <section class="card"><h2>Valor das OS por local</h2>${barras(porLocal,brl)}</section>
-    <section class="card"><h2>Notas vencidas <small>${venc.length}</small></h2>${tabela(venc,"Nenhuma nota vencida.")}</section>
-    <section class="card"><h2>Vencem nos próximos 7 dias <small>${prox.length}</small></h2>${tabela(prox,"Nenhuma nota vence nos próximos 7 dias.")}</section>
+    <section class="card"><h2>Notas pagas <small>${pagas.length}</small></h2>${tabela(pagas,"Nenhuma nota paga.")}</section>
+    <section class="card"><h2>Vencem nos próximos 30 dias <small>${prox.length}</small></h2>${tabela(prox,"Nenhuma nota vence nos próximos 30 dias.")}</section>
     <section class="card wide"><h2>Atividade recente <small>${usuarios.length} ${usuarios.length===1?"usuário":"usuários"} · últimas ${atv.length} ações</small></h2>
       ${atv.length?`<ul class="hist">${atv.map(e=>`<li><div><div class="acao">${e.id?`<button type="button" class="ref" data-open-os="${esc(e.id)}">${esc(e.ref)}</button>`:`<span class="ref">${esc(e.ref)}</span>`} — ${esc(e.acao)}</div><div class="meta">${quando(e.em)} · ${esc(e.por)}</div></div></li>`).join("")}</ul>`:`<div class="sub">Nenhuma atividade registrada ainda. As ações feitas nas OS e nas notas aparecem aqui.</div>`}
     </section>`;
