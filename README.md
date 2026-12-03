@@ -31,6 +31,11 @@ A API lê a conexão da variável `DATABASE_URL` (criada pela integração Neon 
 - `DATABASE_URL`: conexão com o banco Neon. Já configurada pela integração Neon da Vercel.
 - `SESSION_SECRET`: um texto aleatório longo, que assina os tokens de sessão. Defina sempre.
 - `HANGAR_ADMIN_EMAIL` e `HANGAR_ADMIN_SENHA`: usados só no **primeiro acesso**, quando o banco ainda não tem nenhuma conta. Neste site, que já tem contas, não são necessárias. Entrar com eles cria um administrador, que troca a senha na hora. A senha precisa ter pelo menos 10 caracteres. Depois de criar a conta, pode apagar as duas variáveis.
+- `RESEND_API_KEY`, `BACKUP_EMAIL` e `CRON_SECRET`: backup semanal por e-mail (abaixo). `BACKUP_EMAIL` aceita vários e-mails separados por vírgula; `CRON_SECRET` é um texto aleatório longo. Opcional: `BACKUP_FROM` (remetente). Sem ela, usa `onboarding@resend.dev`, que só entrega no e-mail da própria conta do [Resend](https://resend.com).
+
+### Backup semanal por e-mail
+
+Toda segunda-feira às 6h (horário de Brasília), a Vercel chama `api/backup.js` (agendamento em `vercel.json`). O e-mail leva tudo o que está no banco em JSON (OS, notas fiscais, configurações e contas, sem as senhas) e um CSV das OS que abre no Excel. Os arquivos anexados (PDFs e fotos) não vão no e-mail, só a lista deles. Para testar na hora: Vercel → projeto → **Settings → Cron Jobs → Run**.
 
 ## Como usar
 
