@@ -144,7 +144,7 @@ body.planilha-fit #btnFit{background:var(--accent);border-color:var(--accent);co
 .grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
 /* aba OS: quadro de pagamento em cima, detalhes da OS embaixo */
 #fichasView{grid-template-columns:minmax(0,1fr)}
-#fichasView .list{display:none}
+#fichasView .list,#fichasView .detail{display:none}
 .pchip{display:inline-flex;align-items:center;gap:6px;font:500 .76rem var(--f-body);border-radius:99px;padding:3px 10px;border:1px solid transparent;white-space:nowrap;line-height:1.4}
 .pchip i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .pchip .clip{width:13px;height:13px}
@@ -1311,7 +1311,7 @@ $("#sheet").addEventListener("click",e=>{
   const nr=e.target.closest("[data-nfrec]"); if(nr){ const it=items.find(i=>i.id===nr.dataset.nfrec); if(it) marcarNfRecebida(it); return; }
   const ini=e.target.closest("[data-ini]"); if(ini){ const it=items.find(i=>i.id===ini.dataset.ini); if(it) mudarPagamento(it,it.exec||it.conf?0:1); return; }
   const pg=e.target.closest("[data-pago]"); if(pg){ const it=items.find(i=>i.id===pg.dataset.pago); if(it) mudarPagamento(it,it.conf?1:2); return; }
-  const b=e.target.closest("[data-open]"); if(b){ selId=b.dataset.open; setView("fichas"); }});
+  const b=e.target.closest("[data-open]"); if(b){ selId=b.dataset.open; setView("fichas"); abrirEdicaoOs(items.find(i=>i.id===b.dataset.open)); }});
 $("#fBusca").addEventListener("input",renderSheet);
 FILTROS.forEach(id=>$("#"+id).addEventListener("change",renderSheet));
 function aplicarVerObs(){ $("#btnObs").setAttribute("aria-pressed",String(verObs)); $("#btnObsTxt").textContent=verObs?"Ocultar observações":"Mostrar observações"; }
@@ -1361,7 +1361,7 @@ function renderNotas(){
 $("#notasResumo").addEventListener("click",e=>{ const b=e.target.closest("[data-nfres]"); if(!b) return; $("#nfFiltro").value=b.dataset.nfres; renderNotas(); });
 $("#notasList").addEventListener("click",e=>{
   const ax=e.target.closest("[data-anexo]"); if(ax){ abrirAnexo(ax.dataset.anexo); return; }
-  const b=e.target.closest("[data-open]"); if(b){ selId=b.dataset.open; setView("fichas"); return; }
+  const b=e.target.closest("[data-open]"); if(b){ selId=b.dataset.open; setView("fichas"); abrirEdicaoOs(items.find(i=>i.id===b.dataset.open)); return; }
   const ed=e.target.closest("[data-edit-nf]"); if(ed){ abrirNf(notas.find(a=>a.id===ed.dataset.editNf)); return; }
   const dl=e.target.closest("[data-del-nf]");
   if(dl){ const a=notas.find(x=>x.id===dl.dataset.delNf);
@@ -1693,13 +1693,13 @@ function renderMonitor(){
       ${atv.length?`<ul class="hist">${atv.map(e=>`<li><div><div class="acao">${e.id?`<button type="button" class="ref" data-open-os="${esc(e.id)}">${esc(e.ref)}</button>`:`<span class="ref">${esc(e.ref)}</span>`} — ${esc(e.acao)}</div><div class="meta">${quando(e.em)} · ${esc(e.por)}</div></div></li>`).join("")}</ul>`:`<div class="sub">Nenhuma atividade registrada ainda. As ações feitas nas OS e nas notas aparecem aqui.</div>`}
     </section>`;
 }
-$("#monitor").addEventListener("click",e=>{ const b=e.target.closest("[data-open-os]"); if(b && items.some(i=>i.id===b.dataset.openOs)){ selId=b.dataset.openOs; setView("fichas"); } });
+$("#monitor").addEventListener("click",e=>{ const b=e.target.closest("[data-open-os]"); if(b && items.some(i=>i.id===b.dataset.openOs)){ selId=b.dataset.openOs; setView("fichas"); abrirEdicaoOs(items.find(i=>i.id===b.dataset.openOs)); } });
 
 function renderKpis(){
-  const semNota=items.filter(it=>!nfRecebida(it)), semInicio=items.filter(it=>pagEstado(it)===0), pendentes=items.filter(it=>pagEstado(it)<2);
-  $("#kpis").innerHTML=`<div style="--k:var(--red)"><span>Aguardando a nota fiscal</span><strong>${semNota.length}</strong></div>
-    <div style="--k:var(--amber)"><span>Aguardando o início do processo de pagamento</span><strong>${semInicio.length}</strong></div>
-    <div style="--k:var(--ok)"><span>Pendente de pagamento</span><strong>${pendentes.length}</strong></div>`;
+  const n=e=>items.filter(it=>pagEstado(it)===e).length;
+  $("#kpis").innerHTML=`<div style="--k:var(--red)"><span>Aguardando início do processo de pagamento</span><strong>${n(0)}</strong></div>
+    <div style="--k:var(--amber)"><span>Aguardando pagamento</span><strong>${n(1)}</strong></div>
+    <div style="--k:var(--ok)"><span>Pago</span><strong>${n(2)}</strong></div>`;
   $("#kpis").hidden=view==="notas"||view==="monitor"||view==="equipe";
 }
 function render(){ renderList(); renderPagamentos(); renderDetail(); if(!sheetFocused()) renderSheet(); renderNotas(); renderKpis(); renderMonitor(); renderEquipe(); }
