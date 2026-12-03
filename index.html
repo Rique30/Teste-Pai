@@ -203,6 +203,11 @@ body.planilha-max .legenda{display:none}
 .pg-tot{font:500 .8rem var(--f-mono);color:var(--muted);padding:0 2px}
 .pg-cards{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:auto;padding:1px}
 .pg-card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pg-card{cursor:pointer}
+.pg-card[draggable="true"]{cursor:grab}
+.pg-card.arrastando{opacity:.45}
+.pg-col.alvo{outline:2px dashed var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.pg-card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 .pg-card[aria-current="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .pg-card .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 .86rem var(--f-mono)}
 .pg-card .t button{font:inherit;background:none;border:0;padding:0;color:var(--accent);cursor:pointer}
@@ -614,7 +619,7 @@ body.papel-operador .so-admin{display:none!important}
 
 <dialog id="dlgNova">
   <form id="formNova" method="dialog">
-    <h2>Nova solicitação</h2>
+    <h2 id="nTitulo">Nova solicitação</h2>
     <div class="fields">
       <div class="field"><label for="nNum">Nº da OS</label><input id="nNum" class="mono" required placeholder="000001" inputmode="numeric" data-num6="1"></div>
       <div class="field"><label for="nData">Data da OS</label><input id="nData" type="date" required></div>
@@ -630,7 +635,7 @@ body.papel-operador .so-admin{display:none!important}
     </div>
     <div class="row-actions">
       <button class="btn" type="button" id="btnCancelar">Cancelar</button>
-      <button class="btn primary" type="submit">Criar solicitação</button>
+      <button class="btn primary" type="submit" id="nSalvar">Criar solicitação</button>
     </div>
   </form>
 </dialog>
@@ -975,9 +980,9 @@ function renderPagamentos(){
   const el=$("#pgBoard"); if(!el) return;
   el.innerHTML=[0,1,2].map(s=>{
     const l=items.filter(it=>pagEstado(it)===s).sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")));
-    return `<div class="pg-col"><div class="pg-col-h">${s?`<span class="pchip s${s}"><i></i>${PAG[s]}</span>`:"<span></span>"}<span>${l.length} OS</span></div>
-      <div class="pg-cards">${l.map(it=>`<article class="pg-card" aria-current="${it.id===selId}">
-        <div class="t"><button type="button" data-pgopen="${esc(it.id)}" title="Ver detalhes da OS">${esc(it.numero)}</button><span>${fmtMoeda(it.valorOs,moedaDe(it))}</span></div>
+    return `<div class="pg-col" data-pgcol="${s}"><div class="pg-col-h">${s?`<span class="pchip s${s}"><i></i>${PAG[s]}</span>`:"<span></span>"}<span>${l.length} OS</span></div>
+      <div class="pg-cards">${l.map(it=>`<article class="pg-card" data-pgcard="${esc(it.id)}" draggable="${canWrite}" title="Clique para editar${canWrite?" · arraste para outra coluna":""}" aria-current="${it.id===selId}">
+        <div class="t"><button type="button" data-pgopen="${esc(it.id)}" title="Editar a OS">${esc(it.numero)}</button><span>${fmtMoeda(it.valorOs,moedaDe(it))}</span></div>
         <div class="m">${dataBR(it.data)} / ${esc(it.prestador||"—")} / ${esc(it.aeroporto||"—")}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${nfChip(it)}${confBotao(it,false)}</div>
         <div class="a">${s?quemPag(it):`<span class="pwho">desde ${dataBR(it.data)}</span>`}</div>
@@ -985,8 +990,38 @@ function renderPagamentos(){
   }).join("");
 }
 $("#pgBoard").addEventListener("click",e=>{
-  const op=e.target.closest("[data-pgopen]"); if(op){ selId=op.dataset.pgopen; render(); $("#detail").scrollIntoView({behavior:"smooth",block:"start"}); }
+  // botões e checks dentro do cartão continuam fazendo o que já faziam
+  if(!e.target.closest("[data-pgopen]") && e.target.closest("button,a,input,label,select,textarea")) return;
+  const c=e.target.closest("[data-pgcard]"); if(c) abrirEdicaoOs(items.find(i=>i.id===c.dataset.pgcard));
 });
+// arrastar a OS de uma coluna para outra muda o status do pagamento
+let arrastoId=null;
+const limparArrasto=()=>document.querySelectorAll("#pgBoard .arrastando,#pgBoard .alvo").forEach(x=>x.classList.remove("arrastando","alvo"));
+$("#pgBoard").addEventListener("dragstart",e=>{
+  const c=e.target.closest?.("[data-pgcard]"); if(!c||!canWrite){ e.preventDefault(); return; }
+  arrastoId=c.dataset.pgcard; e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain",arrastoId);
+  requestAnimationFrame(()=>c.classList.add("arrastando"));
+});
+$("#pgBoard").addEventListener("dragend",()=>{ arrastoId=null; limparArrasto(); });
+$("#pgBoard").addEventListener("dragover",e=>{
+  const col=e.target.closest?.("[data-pgcol]"); if(!col||!arrastoId) return;
+  e.preventDefault(); e.dataTransfer.dropEffect="move";
+  document.querySelectorAll("#pgBoard .alvo").forEach(x=>x!==col&&x.classList.remove("alvo")); col.classList.add("alvo");
+});
+$("#pgBoard").addEventListener("dragleave",e=>{ const col=e.target.closest?.("[data-pgcol]"); if(col&&!col.contains(e.relatedTarget)) col.classList.remove("alvo"); });
+$("#pgBoard").addEventListener("drop",e=>{
+  const col=e.target.closest?.("[data-pgcol]"); if(!col) return; e.preventDefault();
+  const it=items.find(i=>i.id===(arrastoId||e.dataTransfer.getData("text/plain"))); arrastoId=null; limparArrasto();
+  if(it) moverPagamento(it,+col.dataset.pgcol);
+});
+function moverPagamento(it,para){
+  const de=pagEstado(it); if(de===para) return;
+  if(!canWrite){ notice("Sem permissão para alterar."); return; }
+  const assin={por:quem(),email:euMesmo(),em:new Date().toISOString()};
+  const patch={exec:para>=1?(it.exec||assin):null, conf:para===2?(it.conf||assin):null};
+  for(const q of ["exec","conf"]) if(it[q]&&!patch[q]){ const r=podeCheck(it,q,false); if(!r.ok){ notice(r.motivo); render(); return; } }
+  notice(""); save(it,patch,"Moveu para "+PAG[para]); renderSheet();
+}
 
 function checkCell(it,qual,soCaixa){
   const a=it[qual], dis=canWrite?"":"disabled", bloq=false;
@@ -1735,15 +1770,29 @@ $("#detail").addEventListener("click",async e=>{
 });
 
 // --- nova solicitação ---
-const dlg=$("#dlgNova");
+const dlg=$("#dlgNova"); let editOsId=null;
+// clicar no cartão do quadro da aba OS abre este mesmo formulário para editar a OS
+function abrirEdicaoOs(it){
+  if(!it) return;
+  if(!canWrite && live){ notice("Você pode ver as solicitações, mas não tem permissão para alterá-las."); return; }
+  editOsId=it.id; selId=it.id; $("#formNova").reset();
+  $("#nTitulo").textContent="Editar OS "+it.numero; $("#nSalvar").textContent="Salvar alterações";
+  $("#nNum").value=it.numero||"000000"; $("#nData").value=it.data||""; $("#nAero").value=it.aeroporto||"";
+  $("#nQtd").value=qtdFmt(it.qtd); $("#nUnid").value=it.unidade||"un"; $("#nMoeda").value=moedaDe(it);
+  $("#nValorUnit").value=valorTxt(it.valorUnit,6); $("#nValorOs").value=valorTxt(it.valorOs); $("#nPrest").value=it.prestador||"";
+  montarMsel($("#nServ"),it.checklist.map(c=>c.t),false,"nServAdd");
+  $("#nObsBox").innerHTML=obsBox("os","nObs",it.obs||"");
+  dlg.showModal();
+}
 $("#btnNova").addEventListener("click",()=>{
   if(!canWrite && live){ notice("Você não tem permissão para criar solicitações."); return; }
+  editOsId=null; $("#nTitulo").textContent="Nova solicitação"; $("#nSalvar").textContent="Criar solicitação";
   $("#formNova").reset(); $("#nData").value=new Date().toISOString().slice(0,10); $("#nNum").value="000000";
   montarMsel($("#nServ"),[],false,"nServAdd");
   $("#nObsBox").innerHTML=obsBox("os","nObs","");
   dlg.showModal();
 });
-$("#btnCancelar").addEventListener("click",()=>dlg.close());
+$("#btnCancelar").addEventListener("click",()=>{ editOsId=null; dlg.close(); });
 function proxNumero(){
   const max=items.reduce((m,i)=>Math.max(m,parseInt(String(i.numero).replace(/\D/g,""))||0),0);
   return String(max+1).padStart(6,"0");
@@ -1763,6 +1812,14 @@ $("#nNum").addEventListener("input",e=>e.target.setCustomValidity(""));
 $("#formNova").addEventListener("submit",e=>{
   e.preventDefault();
   const num=num6($("#nNum").value);
+  const ed=editOsId&&items.find(i=>i.id===editOsId);
+  if(ed){
+    const ok=new Map(ed.checklist.map(c=>[c.t,c.ok]));
+    const patch={numero:num, data:$("#nData").value, aeroporto:$("#nAero").value.trim(), prestador:$("#nPrest").value.trim(), moeda:$("#nMoeda").value,
+      valorUnit:lerValor($("#nValorUnit").value,6), valorOs:lerValor($("#nValorOs").value), qtd:lerQtd($("#nQtd").value), unidade:$("#nUnid").value,
+      obs:($("#nObs")?.value||"").trim(), checklist:lerMsel($("#nServ")).map(t=>({t,ok:!!ok.get(t)}))};
+    editOsId=null; dlg.close(); save(ed,patch,"Editou a OS"); items.sort(porData); render(); return;
+  }
   const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const it={id, numero:num, data:$("#nData").value, aeroporto:$("#nAero").value.trim(),
     prestador:$("#nPrest").value.trim(), moeda:$("#nMoeda").value, valorUnit:lerValor($("#nValorUnit").value,6), valorOs:lerValor($("#nValorOs").value), qtd:lerQtd($("#nQtd").value), unidade:$("#nUnid").value, obs:($("#nObs")?.value||"").trim(), criado:Date.now(),
