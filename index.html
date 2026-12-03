@@ -117,7 +117,9 @@ body.planilha-fit #btnFit{background:var(--accent);border-color:var(--accent);co
 
 /* indicadores */
 .kpis,.resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-#notasResumo{grid-template-columns:repeat(3,minmax(0,1fr))}
+#notasResumo{grid-template-columns:repeat(4,minmax(0,1fr))}
+#notasResumo button[data-nfres="venc"] strong{color:var(--red)}
+@media (max-width:900px){#notasResumo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #notasResumo button{font:inherit;color:inherit;text-align:left;cursor:pointer}
 #notasResumo button:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 #notasResumo button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -423,6 +425,11 @@ details.obs-box>summary .dica{font-weight:400;font-size:.76rem;color:var(--muted
 details.obs-box textarea{border:0;border-top:1px solid var(--line);border-radius:0 0 6px 6px;min-height:72px}
 details.obs-box .obs-ler{padding:8px 12px;border-top:1px solid var(--line);font-size:.86rem;white-space:pre-wrap}
 .notas details.obs-box{margin-top:10px}
+/* botão de avançar o pagamento no cartão da nota fiscal */
+.avancar{display:inline-flex;align-items:center;gap:6px;font:600 .74rem var(--f-body);color:var(--accent);background:var(--surface);border:1px solid var(--accent);border-radius:99px;padding:3px 10px 3px 6px;cursor:pointer;min-height:28px}
+.avancar i{width:14px;height:14px;border:1.6px solid currentColor;border-radius:3px;flex:none}
+.avancar:hover{background:var(--accent-soft)}
+.avancar:hover i{background:currentColor;box-shadow:inset 0 0 0 2px var(--surface)}
 /* observação dos cartões da aba Nota Fiscal: sempre aberta, com o texto à vista */
 .obs-fixa{border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);margin-top:10px}
 .obs-fixa>.obs-tit{padding:8px 12px 0;font:600 .84rem var(--f-body);color:var(--ink)}
@@ -592,7 +599,7 @@ body.papel-operador .so-admin{display:none!important}
           <div class="resumo" id="notasResumo"></div>
           <div class="sheet-tools">
             <input id="nfBusca" placeholder="Buscar por nota, OS, local, prestador ou serviço">
-            <select id="nfFiltro" aria-label="Status do pagamento"><option value="">Todas</option><option value="proc">Aguardando início do processo</option><option value="pend">Aguardando pagamento</option><option value="pago">Pagas</option></select>
+            <select id="nfFiltro" aria-label="Status do pagamento"><option value="">Todas</option><option value="proc">Aguardando início do processo</option><option value="pend">Aguardando pagamento</option><option value="pago">Pagas</option><option value="venc">Vencidas não pagas</option></select>
             <button class="btn primary" id="btnNovaNf" type="button" style="margin-left:auto">+ Nova nota fiscal</button>
           </div>
           <div class="notas" id="notasList"></div>
@@ -860,13 +867,15 @@ campoArquivoOs.addEventListener("change",async()=>{
 const obsPref=k=>{ try{ return localStorage.getItem("cs-obs-"+k); }catch(_){ return null; } };
 // a caixa de Observação sempre começa fechada (o aviso "tem texto" mostra quando há algo escrito)
 const obsAberta=()=>false;
+// caixa de observação que já abre aberta e não fecha ao clicar fora (janela da OS)
+const obsAbertaFixa=html=>html.replace('<details class="obs-box"','<details class="obs-box" open data-fixa="1"');
 const obsFixa=texto=>`<div class="obs-fixa"><div class="obs-tit">Observação</div><div class="obs-ler">${esc(texto||"")}</div></div>`;
 function obsBox(k,id,texto,dis,dica){
   const tem=!!String(texto||"").trim();
   return `<details class="obs-box" data-obs="${k}" ${obsAberta(k,tem)?"open":""}><summary>Observação ${tem?'<span class="tem">tem texto</span>':""}<span class="dica">${dica||"clique para abrir ou fechar"}</span></summary>${id?`<textarea id="${id}" placeholder="Escreva uma observação" ${dis||""}>${esc(texto||"")}</textarea>`:`<div class="obs-ler">${esc(texto||"")}</div>`}</details>`;
 }
 // clicar fora de uma caixa de Observação aberta fecha a caixa (o texto digitado continua lá)
-document.addEventListener("pointerdown",e=>{ document.querySelectorAll("details.obs-box[open]").forEach(d=>{ if(!d.contains(e.target)) d.open=false; }); },true);
+document.addEventListener("pointerdown",e=>{ document.querySelectorAll("details.obs-box[open]:not([data-fixa])").forEach(d=>{ if(!d.contains(e.target)) d.open=false; }); },true);
 // coluna Observação começa oculta; quem clicar em Mostrar observações fica com ela aberta neste navegador
 let verObs=(()=>{ try{ return localStorage.getItem("cs-obs-coluna-v2")==="1"; }catch(_){ return false; } })();
 
@@ -1377,22 +1386,28 @@ function renderNotas(){
   const has=arr=>!q||arr.join(" ").toLowerCase().includes(q);
   // status do pagamento: da própria OS; nota sem OS vinculada conta como pagamento não iniciado
   const estAv=a=>osDe(a)?pagEstado(osDe(a)):0;
-  const passa=e=>!f||(f==="proc"&&e===0)||(f==="pend"&&e===1)||(f==="pago"&&e===2);
+  // vencida não paga: o vencimento já passou e o pagamento ainda não foi marcado
+  const h=hojeISO(), vencNp=(e,v)=>e<2 && !!v && v<h;
+  const passa=(e,v)=>!f||(f==="proc"&&e===0)||(f==="pend"&&e===1)||(f==="pago"&&e===2)||(f==="venc"&&vencNp(e,v));
   // todas as notas da lista (sem busca nem filtro), para os números do topo
   const todasOs=items.filter(it=>!(!numNf(it.nf?.numero) && notas.some(a=>a.osId===it.id)));
   const estados=[...todasOs.map(pagEstado),...notas.map(estAv)];
-  const rowsOs=todasOs.filter(it=>passa(pagEstado(it)) && has([it.nf?.numero,it.numero,it.aeroporto,it.prestador,it.obs,...it.checklist.map(c=>c.t)]));
-  const rowsAv=notas.filter(a=>passa(estAv(a)) && has([a.numero,a.aeroporto,a.prestador,a.obs,...(a.servicos||[])]));
+  const nVenc=todasOs.filter(it=>vencNp(pagEstado(it),it.nf?.vencimento)).length+notas.filter(a=>vencNp(estAv(a),a.vencimento)).length;
+  const rowsOs=todasOs.filter(it=>passa(pagEstado(it),it.nf?.vencimento) && has([it.nf?.numero,it.numero,it.aeroporto,it.prestador,it.obs,...it.checklist.map(c=>c.t)]));
+  const rowsAv=notas.filter(a=>passa(estAv(a),a.vencimento) && has([a.numero,a.aeroporto,a.prestador,a.obs,...(a.servicos||[])]));
   const pagPill=e=>`<span class="pchip s${e}"><i></i>${["Processo de pagamento pendente","Em processo de pagamento","Pago"][e]}</span>`;
+  // botão de avançar: Aguardando início → Em processo de pagamento → Pago (só para nota ligada a uma OS)
+  const avancar=os=>{ if(!os||!canWrite) return ""; const e=pagEstado(os); if(e>=2) return "";
+    return `<button type="button" class="avancar" data-avancar="${esc(os.id)}" title="${e?"Marcar esta nota como paga":"Iniciar o processo de pagamento desta nota"}"><i aria-hidden="true"></i>${e?"Marcar como Pago":"Iniciar processo de pagamento"}</button>`; };
   const card=(v,t,n)=>`<button type="button" data-nfres="${v}" aria-pressed="${f===v}"><span>${t}</span><strong>${n}</strong></button>`;
-  $("#notasResumo").innerHTML=card("","Total de notas",estados.length)+card("proc","Aguardando início do processo",estados.filter(e=>e===0).length)+card("pend","Aguardando pagamento",estados.filter(e=>e===1).length);
+  $("#notasResumo").innerHTML=card("","Total de notas",estados.length)+card("proc","Aguardando início do processo",estados.filter(e=>e===0).length)+card("pend","Aguardando pagamento",estados.filter(e=>e===1).length)+card("venc","Vencidas não pagas",nVenc);
   const cards=[
     ...rowsAv.map(a=>({ord:a.data||"",html:`<article>${avulsaDoc(a)}${arquivosCartao(a.anexo?[a.anexo]:[],"",dis)}${a.observacao?obsFixa(a.observacao):""}
-      <div class="nota-foot"><span style="display:flex;gap:6px;flex-wrap:wrap">${pagPill(estAv(a))}<span class="pill done">${osDe(a)?"Vinculada à "+esc(osDe(a).numero):"Avulsa"}${a.exemplo?" · exemplo":""}</span>${vencPill(a.vencimento)}</span>
+      <div class="nota-foot"><span style="display:flex;gap:6px;flex-wrap:wrap">${pagPill(estAv(a))}${avancar(osDe(a))}<span class="pill done">${osDe(a)?"Vinculada à "+esc(osDe(a).numero):"Avulsa"}${a.exemplo?" · exemplo":""}</span>${vencPill(a.vencimento)}</span>
       <span class="confirm" data-delwrap="${esc(a.id)}">${a.anexo?`<button type="button" class="open btn-anexo" data-anexo="${esc(a.anexo.id)}" title="${esc(a.anexo.nome)}">${CLIP}Ver arquivo</button>`:""}<button type="button" class="open" data-edit-nf="${esc(a.id)}" ${dis}>Editar</button><button type="button" class="open so-admin" data-del-nf="${esc(a.id)}" ${dis}>Excluir</button></span></div>
       <details class="hist-nf"><summary>Histórico (${(a.historico||[]).length})</summary>${histHtml(a.historico,"Sem registros ainda.")}</details></article>`})),
     ...rowsOs.map(it=>({ord:it.nf?.data||it.data||"",html:`<article>${nfHtml(it)}${arquivosCartao(anexosDaOs(it),it.id,dis)}${it.obs?obsFixa(it.obs):""}
-      <div class="nota-foot"><span style="display:flex;gap:6px;flex-wrap:wrap">${pagPill(pagEstado(it))}<span class="pill ${emitida(it)||it.nfRec?"done":"pend"}">${emitida(it)?"Emitida":it.nfRec?"NF recebida (não lançada)":"Aguardando a nota fiscal"}</span>${vencPill(it.nf?.vencimento)}</span>
+      <div class="nota-foot"><span style="display:flex;gap:6px;flex-wrap:wrap">${pagPill(pagEstado(it))}${avancar(it)}${emitida(it)?"":`<span class="pill ${it.nfRec?"done":"pend"}">${it.nfRec?"NF recebida (não lançada)":"Aguardando a nota fiscal"}</span>`}${vencPill(it.nf?.vencimento)}</span>
       <button type="button" class="open" data-open="${esc(it.id)}">Abrir OS</button></div>
       <details class="hist-nf"><summary>Histórico da OS (${(it.historico||[]).length})</summary>${histHtml(it.historico,"Sem registros ainda.")}</details></article>`}))
   ].sort((a,b)=>b.ord.localeCompare(a.ord));
@@ -1402,6 +1417,11 @@ function renderNotas(){
 $("#notasResumo").addEventListener("click",e=>{ const b=e.target.closest("[data-nfres]"); if(!b) return; $("#nfFiltro").value=b.dataset.nfres; renderNotas(); });
 $("#notasList").addEventListener("click",e=>{
   const ax=e.target.closest("[data-anexo]"); if(ax){ abrirAnexo(ax.dataset.anexo); return; }
+  const av=e.target.closest("[data-avancar]");
+  if(av){ const it=items.find(i=>i.id===av.dataset.avancar); if(!it) return; const prox=pagEstado(it)+1;
+    av.outerHTML=`<span class="conf-sv"><b>${prox===2?"Marcar como Pago?":"Passar para Em processo de pagamento?"}</b><button type="button" class="bt-sim" data-avsim="${esc(it.id)}" data-para="${prox}">SIM</button><button type="button" class="bt-voltar" data-nao>VOLTAR</button></span>`; return; }
+  const avs=e.target.closest("[data-avsim]");
+  if(avs){ const it=items.find(i=>i.id===avs.dataset.avsim); if(it) mudarPagamento(it,+avs.dataset.para); renderNotas(); return; }
   const b=e.target.closest("[data-open]"); if(b){ selId=b.dataset.open; setView("fichas"); abrirEdicaoOs(items.find(i=>i.id===b.dataset.open)); return; }
   const ed=e.target.closest("[data-edit-nf]"); if(ed){ abrirNf(notas.find(a=>a.id===ed.dataset.editNf)); return; }
   const dl=e.target.closest("[data-del-nf]");
@@ -1835,7 +1855,7 @@ function abrirEdicaoOs(it){
   $("#nQtd").value=qtdFmt(it.qtd); $("#nUnid").value=it.unidade||"un"; $("#nMoeda").value=moedaDe(it);
   $("#nValorUnit").value=valorTxt(it.valorUnit,6); $("#nValorOs").value=valorTxt(it.valorOs); $("#nPrest").value=it.prestador||"";
   montarMsel($("#nServ"),it.checklist.map(c=>c.t),false,"nServAdd");
-  $("#nObsBox").innerHTML=obsBox("os","nObs",it.obs||"");
+  $("#nObsBox").innerHTML=obsAbertaFixa(obsBox("os","nObs",it.obs||""));
   dlg.showModal();
 }
 $("#btnNova").addEventListener("click",()=>{
@@ -1843,7 +1863,7 @@ $("#btnNova").addEventListener("click",()=>{
   editOsId=null; $("#nTitulo").textContent="Nova solicitação"; $("#nSalvar").textContent="Criar solicitação";
   $("#formNova").reset(); $("#nData").value=new Date().toISOString().slice(0,10); $("#nNum").value="000000";
   montarMsel($("#nServ"),[],false,"nServAdd");
-  $("#nObsBox").innerHTML=obsBox("os","nObs","");
+  $("#nObsBox").innerHTML=obsAbertaFixa(obsBox("os","nObs",""));
   dlg.showModal();
 });
 $("#btnCancelar").addEventListener("click",()=>{ editOsId=null; dlg.close(); });
