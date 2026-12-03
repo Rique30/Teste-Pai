@@ -1243,12 +1243,17 @@ function destravarCelula(td){
 }
 // um clique ou o mouse passando por cima não fazem nada numa célula travada
 ["mousedown","click"].forEach(tipo=>$("#sheet").addEventListener(tipo,e=>{
-  if(e.target.closest?.("td.trava")){ e.preventDefault(); e.stopPropagation(); }
+  if(!e.target.closest?.("td.trava")) return;
+  e.preventDefault(); e.stopPropagation();
+  // um clique em outra célula fecha (e salva) a célula que estava aberta, sem abrir a nova
+  if(tipo==="mousedown"){ const ativo=document.activeElement; if(ativo && ativo!==document.body && $("#sheet").contains(ativo)) ativo.blur(); }
 },true));
 $("#sheet").addEventListener("dblclick",e=>{ const td=e.target.closest?.("td.trava"); if(td){ e.preventDefault(); destravarCelula(td); } });
 // pelo teclado: Enter libera a célula; as outras teclas não mudam nada enquanto ela está travada
 $("#sheet").addEventListener("keydown",e=>{
-  const td=e.target.closest?.("td.trava"); if(!td) return;
+  const td=e.target.closest?.("td.trava");
+  // Esc fecha a célula aberta
+  if(!td){ if(e.key==="Escape" && e.target.closest?.("td")){ e.preventDefault(); e.target.blur(); } return; }
   if(e.key==="Enter"||e.key==="F2"){ e.preventDefault(); destravarCelula(td); }
   else if(e.key!=="Tab" && !e.key.startsWith("Arrow")){ e.preventDefault(); }
 },true);
