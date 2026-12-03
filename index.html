@@ -203,7 +203,9 @@ body.planilha-max .legenda{display:none}
 .pg-tot{font:500 .8rem var(--f-mono);color:var(--muted);padding:0 2px}
 .pg-cards{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:auto;padding:1px}
 .pg-card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.pg-card{cursor:pointer}
+.pg-card{cursor:pointer;position:relative}
+.pg-card.novo{padding-top:22px;border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.pg-novo{position:absolute;top:-1px;right:-1px;background:var(--ok);color:#fff;font:700 .66rem var(--f-body,inherit);letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:0 6px 0 6px}
 .pg-card[draggable="true"]{cursor:grab}
 .pg-card.arrastando{opacity:.45}
 .pg-col.alvo{outline:2px dashed var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
@@ -976,12 +978,16 @@ function mudarPagamento(it,novo){
   const acao=novo===2?"Marcou como Pago":novo===1?(s===2?"Desfez o Pago (voltou para Processo de pagamento)":"Colocou em Processo de pagamento"):"Voltou o pagamento para A pagar";
   notice(""); save(it,patch,acao); renderSheet();
 }
+// etiqueta "Novo" no cartão por 24 horas depois de a OS ser arrastada para outra coluna
+const NOVO_HORAS=24;
+const novaMov=it=>!!it.movidoEm && Date.now()-new Date(it.movidoEm).getTime()<NOVO_HORAS*36e5;
 function renderPagamentos(){
   const el=$("#pgBoard"); if(!el) return;
   el.innerHTML=[0,1,2].map(s=>{
-    const l=items.filter(it=>pagEstado(it)===s).sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")));
+    // a OS movida por último fica no topo da coluna; as demais seguem pela data
+    const l=items.filter(it=>pagEstado(it)===s).sort((a,b)=>String(b.movidoEm||"").localeCompare(String(a.movidoEm||""))||String(b.data||"").localeCompare(String(a.data||"")));
     return `<div class="pg-col" data-pgcol="${s}"><div class="pg-col-h">${s?`<span class="pchip s${s}"><i></i>${PAG[s]}</span>`:"<span></span>"}<span>${l.length} OS</span></div>
-      <div class="pg-cards">${l.map(it=>`<article class="pg-card" data-pgcard="${esc(it.id)}" draggable="${canWrite}" title="Clique para editar${canWrite?" · arraste para outra coluna":""}" aria-current="${it.id===selId}">
+      <div class="pg-cards">${l.map(it=>`<article class="pg-card${novaMov(it)?" novo":""}" data-pgcard="${esc(it.id)}" draggable="${canWrite}" title="Clique para editar${canWrite?" · arraste para outra coluna":""}" aria-current="${it.id===selId}">${novaMov(it)?`<span class="pg-novo" title="Movida em ${esc(curto(it.movidoEm))}">Novo</span>`:""}
         <div class="t"><button type="button" data-pgopen="${esc(it.id)}" title="Editar a OS">${esc(it.numero)}</button><span>${fmtMoeda(it.valorOs,moedaDe(it))}</span></div>
         <div class="m">${dataBR(it.data)} / ${esc(it.prestador||"—")} / ${esc(it.aeroporto||"—")}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${nfChip(it)}${confBotao(it,false)}</div>
@@ -1018,7 +1024,7 @@ function moverPagamento(it,para){
   const de=pagEstado(it); if(de===para) return;
   if(!canWrite){ notice("Sem permissão para alterar."); return; }
   const assin={por:quem(),email:euMesmo(),em:new Date().toISOString()};
-  const patch={exec:para>=1?(it.exec||assin):null, conf:para===2?(it.conf||assin):null};
+  const patch={exec:para>=1?(it.exec||assin):null, conf:para===2?(it.conf||assin):null, movidoEm:assin.em};
   for(const q of ["exec","conf"]) if(it[q]&&!patch[q]){ const r=podeCheck(it,q,false); if(!r.ok){ notice(r.motivo); render(); return; } }
   notice(""); save(it,patch,"Moveu para "+PAG[para]); renderSheet();
 }
