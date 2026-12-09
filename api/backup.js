@@ -1,4 +1,4 @@
-// Backup semanal do Controle de Serviços Aéreos: a Vercel chama esta rota toda segunda-feira (vercel.json → crons)
+// Backup semanal do Controle de Notas Falcon 900 PT-LBM: a Vercel chama esta rota toda segunda-feira (vercel.json → crons)
 // e ela manda por e-mail tudo o que está no banco (OS, notas fiscais, configurações e contas, sem as senhas)
 // em JSON, mais um CSV das OS para abrir no Excel.
 // Os arquivos anexados (PDFs e fotos das notas) não vão no e-mail, só a lista deles: continuam guardados no banco.
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     }
     const os = (colecoes.solicitacoes || []).sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
     const notas = colecoes.notas || [];
-    const backup = { sistema: "Controle de Serviços Aéreos", geradoEm: agora.toISOString(), colecoes, anexos };
+    const backup = { sistema: "Controle de Notas Falcon 900 PT-LBM", geradoEm: agora.toISOString(), colecoes, anexos };
     const planilha = csv(
       ["Data da OS", "OS", "Local", "Prestador", "Discriminação", "Qtd.", "Moeda", "Valor da OS", "NF nº", "Data da NF", "Vencimento NF", "Valor NF", "Pagamento", "Observação"],
       os.map(o => [dataBR(o.data), o.numero, o.aeroporto, o.prestador, (o.checklist || []).map(c => c.t).join(", "), num(o.qtd), o.moeda || "BRL", num(o.valorOs),
@@ -40,8 +40,8 @@ export default async function handler(req, res) {
     );
     const dia = agora.toISOString().slice(0, 10);
     const id = await enviarEmail({
-      assunto: `Backup Controle de Serviços Aéreos · ${dataBR(dia)}`,
-      html: `<p>Backup semanal do <b>Controle de Serviços Aéreos</b>, gerado em ${dataHoraBR(agora)}.</p>
+      assunto: `Backup Controle de Notas Falcon 900 PT-LBM · ${dataBR(dia)}`,
+      html: `<p>Backup semanal do <b>Controle de Notas Falcon 900 PT-LBM</b>, gerado em ${dataHoraBR(agora)}.</p>
         <ul><li>${os.length} ordens de serviço</li><li>${notas.length} notas fiscais criadas na aba Nota Fiscal</li>
         <li>${(colecoes.usuarios || []).length} contas da equipe (sem as senhas)</li><li>${anexos.length} arquivos anexados (guardados no banco; aqui vai só a lista)</li></ul>
         <p>Anexos deste e-mail: <b>hangar-${dia}.json</b> (cópia completa) e <b>os-${dia}.csv</b> (abre no Excel).</p>`,

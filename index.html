@@ -6,7 +6,7 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
 <body>
-<title>Controle de Serviços Aéreos</title>
+<title>Controle de Notas Falcon 900 PT-LBM</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -107,6 +107,15 @@ body.menu-recolhido .who button{font-size:.7rem;padding:4px 6px}
 
 /* planilha maximizada */
 body.view-planilha .content{max-width:none}
+/* Nota Fiscal: o topo (título, números, busca e filtro) fica parado e só a lista de notas rola */
+@media (min-width:861px){
+  body.view-notas .app{height:100vh;min-height:0}
+  body.view-notas .main{height:100vh;overflow:hidden}
+  body.view-notas .content{flex:1;min-height:0;padding-bottom:0}
+  body.view-notas #notasView{flex:1;min-height:0;display:flex;flex-direction:column}
+  body.view-notas #notasView>div{flex:1;min-height:0}
+  body.view-notas #notasList{flex:1;min-height:0;overflow:auto;padding:2px 4px 32px 2px;margin:-2px -4px 0 -2px}
+}
 body.planilha-max .app{grid-template-columns:minmax(0,1fr)}
 body.planilha-max .side,body.planilha-max #kpis,body.planilha-max #notice,body.planilha-max .crumb,body.planilha-max .menu-btn{display:none!important}
 body.planilha-max .topbar{padding-block:8px}
@@ -165,7 +174,7 @@ button.pchip{cursor:pointer;font-family:var(--f-body)}
 button.pchip:hover:not(:disabled){border-color:currentColor}
 button.pchip:disabled{cursor:not-allowed;opacity:.7}
 .pwho{display:block;font-size:.7rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sheet td.pcell{padding:6px 8px}
+.sheet td.pcell{padding:calc(6px*var(--zs)) calc(8px*var(--zs))}
 .acoes-linha{display:flex;gap:2px;align-items:center;white-space:nowrap}
 .open.excluir{color:var(--red)}
 .open.excluir:hover{background:var(--red-bg)}
@@ -321,18 +330,35 @@ input.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .zoom button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .sheet-tools .count{color:var(--muted);font-size:.82rem;margin-left:auto}
 .sheet-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:var(--shadow)}
-table.sheet{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+/* zoom da planilha sem o zoom do navegador: tudo acompanha --zs (as colunas fixas funcionam em qualquer navegador) */
+.sheet .sub{font-size:calc(.85rem*var(--zs));margin-top:calc(2px*var(--zs))}
+.sheet .pchip{gap:calc(6px*var(--zs));font:500 calc(.76rem*var(--zs)) var(--f-body);padding:calc(3px*var(--zs)) calc(10px*var(--zs));line-height:1.4}
+.sheet .pchip i{width:calc(7px*var(--zs));height:calc(7px*var(--zs))}
+.sheet .pchip .clip{width:calc(13px*var(--zs));height:calc(13px*var(--zs))}
+.sheet .pwho{font-size:calc(.7rem*var(--zs));margin-top:calc(2px*var(--zs))}
+.sheet .acoes-linha{gap:calc(2px*var(--zs))}
+.sheet .nf-cel{gap:calc(6px*var(--zs))}
+.sheet .arq-btn{gap:calc(4px*var(--zs));font:500 calc(.74rem*var(--zs)) var(--f-body);padding:calc(2px*var(--zs)) calc(8px*var(--zs))}
+.sheet .arq-btn .clip{width:calc(12px*var(--zs));height:calc(12px*var(--zs))}
+.sheet .bt-sim,.sheet .bt-voltar{font:700 calc(.78rem*var(--zs)) var(--f-body);padding:calc(6px*var(--zs)) calc(14px*var(--zs))}
+.sheet .conf-sv{gap:calc(4px*var(--zs));font-size:calc(.76rem*var(--zs))}
+.sheet .ck2{gap:calc(8px*var(--zs))}
+.sheet .ck2 input{width:calc(20px*var(--zs));height:calc(20px*var(--zs))}
+.sheet .ck2 b{font-size:calc(.78rem*var(--zs))}
+.sheet .ck2 i{font-size:calc(.7rem*var(--zs))}
+.sheet .open{font:500 calc(.8rem*var(--zs)) var(--f-body);padding:calc(6px*var(--zs)) calc(8px*var(--zs))}
+table.sheet{--zs:1;border-collapse:collapse;table-layout:fixed;width:100%;font-size:calc(.86rem*var(--zs));font-variant-numeric:tabular-nums}
 .sheet th,.sheet td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;vertical-align:middle}
-.sheet thead th{position:sticky;top:0;background:var(--head);font:600 .75rem var(--f-body);color:var(--muted);text-align:left;padding:8px;z-index:1}
-.sheet thead tr.letters th{text-align:center;font:500 .66rem var(--f-mono);padding:3px;background:var(--bg)}
-.sheet th.rn,.sheet td.rn{width:38px;text-align:center;background:var(--bg);color:var(--muted);font:500 .7rem var(--f-mono)}
+.sheet thead th{position:sticky;top:0;background:var(--head);font:600 calc(.75rem*var(--zs)) var(--f-body);color:var(--muted);text-align:left;padding:calc(8px*var(--zs));z-index:1}
+.sheet thead tr.letters th{text-align:center;font:500 calc(.66rem*var(--zs)) var(--f-mono);padding:calc(3px*var(--zs));background:var(--bg)}
+.sheet th.rn,.sheet td.rn{width:calc(38px*var(--zs));text-align:center;background:var(--bg);color:var(--muted);font:500 calc(.7rem*var(--zs)) var(--f-mono)}
 .sheet tbody tr:hover td:not(.rn),.sheet tbody tr:focus-within td:not(.rn){background:color-mix(in srgb,var(--ink) 9%,var(--surface))}
-.sheet .obs-ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--amber);color:#fff;border:0;padding:0;cursor:pointer;vertical-align:middle;box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
-.sheet .obs-ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sheet .obs-ico:hover,.sheet .obs-ico[aria-expanded="true"]{filter:brightness(1.1);box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 40%,transparent)}
+.sheet .obs-ico{display:inline-grid;place-items:center;width:calc(28px*var(--zs));height:calc(28px*var(--zs));border-radius:50%;background:#F2A33A;color:#fff;border:0;padding:0;cursor:pointer;vertical-align:middle;box-shadow:0 0 0 3px color-mix(in srgb,#F2A33A 25%,transparent)}
+.sheet .obs-ico svg{width:calc(15px*var(--zs));height:calc(15px*var(--zs));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sheet .obs-ico:hover,.sheet .obs-ico[aria-expanded="true"]{filter:brightness(1.06);box-shadow:0 0 0 4px color-mix(in srgb,#F2A33A 40%,transparent)}
 
 /* coluna Observação em destaque (cor de anotação) */
-.sheet td.obsico{text-align:center;padding:4px 2px}
+.sheet td.obsico{text-align:center;padding:calc(4px*var(--zs)) calc(2px*var(--zs))}
 .pchip.ini0{background:var(--red-bg);color:var(--red)}
 /* balão com o texto da observação, ao clicar no ícone da linha */
 .obs-pop{position:fixed;z-index:70;width:min(360px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-top:4px solid var(--amber);border-radius:10px;box-shadow:0 14px 40px rgb(0 0 0 / .28);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
@@ -343,25 +369,27 @@ table.sheet{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.86
 .obs-pop .acoes{display:flex;gap:12px;flex-wrap:wrap}
 .obs-pop .acoes button{border:0;background:none;color:var(--accent);font:500 .82rem var(--f-body);padding:0;cursor:pointer}
 .obs-pop .acoes button:hover{text-decoration:underline}
-.sheet td>input,.sheet td>textarea{border:0;border-radius:0;background:transparent;padding:7px 6px;width:100%;font-size:.86rem}
-.sheet td>textarea{min-height:34px;height:34px;line-height:1.45;resize:vertical;display:block;overflow:hidden;text-overflow:ellipsis}
+.sheet td>input,.sheet td>textarea{border:0;border-radius:0;background:transparent;padding:calc(7px*var(--zs)) calc(6px*var(--zs));width:100%;font-size:calc(.86rem*var(--zs))}
+.sheet td>textarea{min-height:calc(34px*var(--zs));height:calc(34px*var(--zs));line-height:1.45;resize:vertical;display:block;overflow:hidden;text-overflow:ellipsis}
 .sheet td>textarea:focus{overflow:auto}
 .sheet td>input:focus,.sheet td>textarea:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--surface)}
-.sheet td.ro{padding:8px;white-space:nowrap}
+.sheet td.ro{padding:calc(8px*var(--zs));white-space:nowrap}
 .sheet td.num input{text-align:right;font-family:var(--f-mono)}
-.sheet tr.total td{background:var(--head);font-weight:600;padding:9px 8px}
+.sheet tr.total td{background:var(--head);font-weight:600;padding:calc(9px*var(--zs)) calc(8px*var(--zs))}
 .sheet tr.total td.num{text-align:right;font-family:var(--f-mono)}
-.sheet td.ro .qtd{display:flex;gap:8px;align-items:center;max-width:230px}
-.sheet td.ro .qtd b{font:600 .8rem var(--f-mono);background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 7px;flex:none}
-.sheet td.ro .qtd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.82rem}
+.sheet td.ro .qtd{display:flex;gap:calc(8px*var(--zs));align-items:center;max-width:calc(230px*var(--zs))}
+.sheet td.ro .qtd b{font:600 calc(.8rem*var(--zs)) var(--f-mono);background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px calc(7px*var(--zs));flex:none}
+.sheet td.ro .qtd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:calc(.82rem*var(--zs))}
 .sheet td.qtdcell>div{display:flex;align-items:center}
-.sheet td>select{border:0;border-radius:0;background:transparent;padding:7px 4px;font-size:.84rem}
+/* sem quantidade, a unidade (un, L, kg) fica oculta; aparece ao passar o mouse ou editar a célula */
+.sheet td.qtdcell.sem-qtd:not(:hover):not(:focus-within) select{visibility:hidden}
+.sheet td>select{border:0;border-radius:0;background:transparent;padding:calc(7px*var(--zs)) calc(4px*var(--zs));font-size:calc(.84rem*var(--zs))}
 .sheet td>select:focus{outline:2px solid var(--accent);outline-offset:-2px}
 .sheet thead th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* congelar painéis, como no Excel: cabeçalho fixo em cima e as colunas Nº da linha, Data da OS e OS fixas à esquerda */
+/* congelar painéis, como no Excel: cabeçalho fixo em cima e as colunas da Data da OS até o Prestador fixas à esquerda */
 #sheetView .sheet-scroll{max-height:calc(100vh - 150px);overflow:auto}
-.sheet thead tr.letters th{top:0;height:22px}
-.sheet thead tr:nth-child(2) th{top:22px}
+.sheet thead tr.letters th{top:0;height:calc(22px*var(--zs))}
+.sheet thead tr:nth-child(2) th{top:calc(22px*var(--zs))}
 .sheet thead th{z-index:3}
 .sheet th.rn,.sheet td.rn{position:sticky;left:0;z-index:2}
 .sheet thead th.rn{z-index:5}
@@ -370,7 +398,7 @@ table.sheet{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.86
 .sheet .fixa-ult{box-shadow:inset -2px 0 0 var(--line-strong)}
 /* no celular só o cabeçalho fica congelado; as colunas rolam junto */
 @media (max-width:820px){.sheet td.fixa,.sheet td.rn{position:static}.sheet th.fixa,.sheet th.rn{left:auto!important}.sheet .fixa-ult{box-shadow:none}}
-.sheet td>textarea.cresce{white-space:pre-wrap;overflow:hidden;resize:none;min-height:34px;height:auto;line-height:1.4}
+.sheet td>textarea.cresce{white-space:pre-wrap;overflow:hidden;resize:none;min-height:calc(34px*var(--zs));height:auto;line-height:1.4}
 .sheet td.discr{text-overflow:clip}
 /* confirmação com SIM vermelho e VOLTAR verde */
 .bt-sim,.bt-voltar{border:0;color:#fff;font:700 .78rem var(--f-body);letter-spacing:.04em;padding:6px 14px;cursor:pointer;border-radius:4px}
@@ -379,8 +407,8 @@ table.sheet{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.86
 .conf-sv{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.76rem;line-height:1.25;white-space:normal}
 .conf-sv b{width:100%;color:var(--red)}
 .conf-sv small{width:100%;color:var(--muted)}
-.sheet td.qtdcell input{border:0;background:transparent;padding:7px 4px;width:100%;text-align:right;font-family:var(--f-mono);font-size:.86rem;min-width:0}
-.sheet td.qtdcell select{border:0;background:transparent;padding:7px 2px;width:auto;font-size:.82rem;color:var(--muted);flex:none}
+.sheet td.qtdcell input{border:0;background:transparent;padding:calc(7px*var(--zs)) calc(4px*var(--zs));width:100%;text-align:right;font-family:var(--f-mono);font-size:calc(.86rem*var(--zs));min-width:0}
+.sheet td.qtdcell select{border:0;background:transparent;padding:calc(7px*var(--zs)) calc(2px*var(--zs));width:auto;font-size:calc(.82rem*var(--zs));color:var(--muted);flex:none}
 .sheet td.qtdcell input:focus,.sheet td.qtdcell select:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--surface)}
 .ck2{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
 .ck2 input{width:20px;height:20px;accent-color:var(--ok);flex:none;margin:0;cursor:pointer}
@@ -388,23 +416,23 @@ table.sheet{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.86
 .ck2 span{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .ck2 b{font-size:.78rem;font-weight:600;color:var(--ok);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ck2 i{font-style:normal;font-size:.7rem;color:var(--muted)}
-.sheet td.ck2cell{padding:6px}
+.sheet td.ck2cell{padding:calc(6px*var(--zs))}
 /* visual de tabela (não de planilha): sem letras de coluna nem grade de Excel, cabeçalho escuro, linhas alternadas e fonte maior */
 .sheet-scroll{border-radius:10px;border-color:var(--line-strong)}
-table.sheet{font:500 18px/1.4 "Inter",var(--f-body);color:var(--ink);font-variant-numeric:tabular-nums}
+table.sheet{font:500 calc(18px*var(--zs))/1.4 "Inter",var(--f-body);color:var(--ink);font-variant-numeric:tabular-nums}
 .sheet th,.sheet td{border-right:0;border-bottom:1px solid var(--line)}
-.sheet thead th,.sheet thead tr:nth-child(1) th{top:0;background:var(--side);color:#fff;font:600 13px/1.3 "Inter",var(--f-body);letter-spacing:.01em;padding:12px 10px;border-bottom:0}
-.sheet th.rn,.sheet td.rn{width:38px;background:var(--surface);color:var(--muted);font:500 13px "Inter",var(--f-body)}
+.sheet thead th,.sheet thead tr:nth-child(1) th{top:0;background:var(--side);color:#fff;font:600 calc(13px*var(--zs))/1.3 "Inter",var(--f-body);letter-spacing:.01em;padding:calc(12px*var(--zs)) calc(10px*var(--zs));border-bottom:0}
+.sheet th.rn,.sheet td.rn{width:calc(38px*var(--zs));background:var(--surface);color:var(--muted);font:500 calc(13px*var(--zs)) "Inter",var(--f-body)}
 .sheet thead th.rn{background:var(--side);color:#fff}
 .sheet tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
 .sheet tbody tr:hover td,.sheet tbody tr:focus-within td{background:var(--accent-soft)}
-.sheet td>input,.sheet td>textarea,.sheet td>select,.sheet td.qtdcell input,.sheet td.qtdcell select{font:500 18px/1.4 "Inter",var(--f-body);color:var(--ink);padding:10px 8px}
-.sheet td.qtdcell select{color:var(--muted);padding:10px 2px}
+.sheet td>input,.sheet td>textarea,.sheet td>select,.sheet td.qtdcell input,.sheet td.qtdcell select{font:500 calc(18px*var(--zs))/1.4 "Inter",var(--f-body);color:var(--ink);padding:calc(10px*var(--zs)) calc(8px*var(--zs))}
+.sheet td.qtdcell select{color:var(--muted);padding:calc(10px*var(--zs)) calc(2px*var(--zs))}
 .sheet td.num input,.sheet td.qtdcell input,.sheet tr.total td.num{font-family:"Inter",var(--f-body);font-variant-numeric:tabular-nums}
-.sheet td.ro,.sheet td.discr{padding:10px}
-.sheet td>textarea{min-height:42px;height:42px}
-.sheet td>textarea.cresce{min-height:42px}
-.sheet .ck2 b{font-size:13px}.sheet .ck2 i{font-size:12px}
+.sheet td.ro,.sheet td.discr{padding:calc(10px*var(--zs))}
+.sheet td>textarea{min-height:calc(42px*var(--zs));height:calc(42px*var(--zs))}
+.sheet td>textarea.cresce{min-height:calc(42px*var(--zs))}
+.sheet .ck2 b{font-size:calc(13px*var(--zs))}.sheet .ck2 i{font-size:calc(12px*var(--zs))}
 .sheet .fixa-ult{box-shadow:inset -1px 0 0 var(--line-strong)}
 /* células com cara de texto de tabela: sem setinhas, sem ícones e sem campo aparente; o campo só aparece ao passar o mouse ou clicar */
 .sheet td select,.sheet td.qtdcell select{-webkit-appearance:none;appearance:none;background-image:none;cursor:pointer}
@@ -429,9 +457,9 @@ table.sheet{font:500 18px/1.4 "Inter",var(--f-body);color:var(--ink);font-varian
 .duplo .status-sq>span{display:block}
 .duplo .status-sq>span>b{display:block;margin-bottom:2px}
 .duplo .status-sq strong{color:var(--ink);font-weight:600}
-.sheet td.sq{text-align:center;padding:0 8px}
-.sheet td.sq label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:500 .78rem var(--f-body);color:var(--muted)}
-.sheet td.sq input{width:20px;height:20px;accent-color:var(--ok);cursor:pointer;margin:0}
+.sheet td.sq{text-align:center;padding:0 calc(8px*var(--zs))}
+.sheet td.sq label{display:inline-flex;align-items:center;gap:calc(8px*var(--zs));cursor:pointer;font:500 calc(.78rem*var(--zs)) var(--f-body);color:var(--muted)}
+.sheet td.sq input{width:calc(20px*var(--zs));height:calc(20px*var(--zs));accent-color:var(--ok);cursor:pointer;margin:0}
 .sheet td.sq input:checked+span{color:var(--ok)}
 .open{font:500 .8rem var(--f-body);background:none;border:0;color:var(--accent);cursor:pointer;padding:6px 8px;border-radius:4px}
 .open:hover{background:var(--accent-soft)}
@@ -474,7 +502,7 @@ details.obs-box .obs-ler{padding:8px 12px;border-top:1px solid var(--line);font-
 .msel-chip button:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .msel-outro{display:flex;gap:6px;flex:1 1 100%;align-items:center}
 .msel-outro input{flex:1;min-width:0}
-.sheet td.discr{padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.sheet td.discr{padding:calc(6px*var(--zs)) calc(8px*var(--zs));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .sheet td.discr:hover{color:var(--accent)}
 .pick{border:1px solid var(--line-strong);border-radius:6px;padding:10px 12px}
 .pick-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
@@ -592,7 +620,7 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
   <form class="login-card" id="formLogin" autocomplete="on">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span>
-      <span><b>Controle de Serviços Aéreos</b><small>Gestão de ordens de serviço</small></span>
+      <span><b>Controle de Notas</b><small>Falcon 900 PT-LBM</small></span>
     </div>
     <div id="loginEntrar" style="display:flex;flex-direction:column;gap:14px">
       <h2>Entrar</h2>
@@ -618,7 +646,7 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
   <aside class="side">
     <div class="brand">
       <button type="button" class="brand-mark brand-btn" id="btnAviao" aria-label="Esconder as abas" title="Esconder as abas" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></button>
-      <span class="brand-txt"><b>Controle de Serviços Aéreos</b><small>Gestão de ordens de serviço</small></span>
+      <span class="brand-txt"><b>Controle de Notas</b><small>Falcon 900 PT-LBM</small></span>
     </div>
     <nav aria-label="Seções">
       <div class="nav-label">Operação</div>
@@ -639,7 +667,7 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
       <div style="display:flex;align-items:center;gap:12px;min-width:0">
       <button type="button" class="menu-btn" id="btnMenu" aria-label="Esconder as abas" title="Esconder as abas" aria-expanded="true"><svg viewBox="0 0 24 24" id="menuAviao"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></button>
       <div>
-        <div class="crumb">Controle de Serviços Aéreos / <span id="viewCrumb">Planilha</span></div>
+        <div class="crumb">Controle de Notas Falcon 900 PT-LBM / <span id="viewCrumb">Planilha</span></div>
         <h1 id="viewTitle">Planilha de serviços</h1>
       </div>
       </div>
@@ -1155,15 +1183,15 @@ function nfDoc(n){
       <div class="nf-cell"><span>Local</span>${esc(n.aeroporto||"—")}</div>
       <div class="nf-cell"><span>Prestador de serviço</span>${esc(n.prestador||"—")}</div>
       <div class="nf-cell"><span>Discriminação dos serviços</span><div style="white-space:pre-wrap">${esc(n.obs||"—")}</div></div>
-      <div class="nf-total"><span>VALOR TOTAL DO SERVIÇO</span><strong>${brl(n.valor)}</strong></div>
+      <div class="nf-total"><span>VALOR TOTAL DO SERVIÇO</span><strong>${fmtMoeda(n.valor,n.moeda)}</strong></div>
     </div>`;
 }
 function nfHtml(it){
   const nf=it.nf||{};
-  return nfDoc({numero:nf.numero, ref:"Ref. "+it.numero, data:nf.data, vencimento:nf.vencimento, aeroporto:it.aeroporto, prestador:it.prestador, dataServ:it.data, obs:discrTxt(it), servicos:it.checklist, valor:valorNf(it)});
+  return nfDoc({numero:nf.numero, ref:"Ref. "+it.numero, data:nf.data, vencimento:nf.vencimento, aeroporto:it.aeroporto, prestador:it.prestador, dataServ:it.data, obs:discrTxt(it), servicos:it.checklist, valor:valorNf(it), moeda:moedaDe(it)});
 }
 const osDe=a=>a.osId?items.find(i=>i.id===a.osId):null;
-const avulsaDoc=a=>nfDoc({anexo:a.anexo, numero:a.numero, ref:osDe(a)?"Ref. "+osDe(a).numero:"Avulsa", data:a.data, vencimento:a.vencimento, aeroporto:a.aeroporto, prestador:a.prestador, dataServ:a.dataServ, obs:a.obs, servicos:(a.servicos||[]).map(t=>({t})), valor:a.valor});
+const avulsaDoc=a=>nfDoc({anexo:a.anexo, numero:a.numero, ref:osDe(a)?"Ref. "+osDe(a).numero:"Avulsa", data:a.data, vencimento:a.vencimento, aeroporto:a.aeroporto, prestador:a.prestador, dataServ:a.dataServ, obs:a.obs, servicos:(a.servicos||[]).map(t=>({t})), valor:a.valor, moeda:a.moeda||(osDe(a)?moedaDe(osDe(a)):"BRL")});
 
 function renderDetail(){
   const el=$("#detail"); const it=items.find(i=>i.id===selId);
@@ -1263,6 +1291,7 @@ function filtered(){
     (!f.fMoeda || moedaDe(it)===f.fMoeda) &&
     (!q||[it.numero,it.aeroporto,it.prestador,discrTxt(it),it.obs].join(" ").toLowerCase().includes(q))).sort(porData);
 }
+let escala=1, larg1=0; // escala atual da planilha (zoom) e a largura dela em 100%
 function renderSheet(){ opcoesFiltros(); renderSheet0(); ajustarPlanilha(); }
 function renderSheet0(){
   const rows=filtered(), dis=canWrite?"":"disabled";
@@ -1277,12 +1306,16 @@ function renderSheet0(){
     if(c.auto) w=Math.min(c.auto,Math.max(w,...rows.map(it=>med.measureText(textoCol(c,it)).width+24)));
     return {...c,w:Math.ceil(w)};
   });
-  const larg=cols.reduce((s,c)=>s+c.w,38);
+  // zoom: as larguras (e, pelo CSS, letras e espaços) crescem ou diminuem juntas; sem o zoom do navegador
+  larg1=cols.reduce((s,c)=>s+c.w,38);
+  const k=escala; cols.forEach(c=>c.w=Math.round(c.w*k));
+  const larg=cols.reduce((s,c)=>s+c.w,Math.round(38*k));
+  $("#sheet").style.setProperty("--zs",String(k)); $("#sheet").style.zoom="";
   $("#sheet").style.minWidth=larg+"px"; $("#sheet").style.width=larg+"px";
   $("#sheet").innerHTML=`<thead><tr><th class="rn"></th>${cols.map(c=>`<th style="width:${c.w}px"${c.h?` title="${esc(c.h)}"`:""}${c.obsIco?' class="obsico" aria-label="Observação"':""}>${c.h}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((it,r)=>`<tr><td class="rn"></td>${cols.map(c=>{
       if(c.obsIco) return `<td class="obsico">${String(it.obs||"").trim()?`<button type="button" class="obs-ico" data-verobs="${esc(it.id)}" aria-expanded="false" title="Clique para ler a observação" aria-label="Esta linha tem observação. Clique para ler"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>`:""}</td>`;
-      if(c.qtd) return `<td class="qtdcell"><div><input data-id="${esc(it.id)}" data-k="qtd" type="text" inputmode="decimal" data-qtd="1" value="${qtdFmt(it.qtd)}" aria-label="Quantidade ${esc(it.numero)}" ${dis}><select data-id="${esc(it.id)}" data-k="unidade" aria-label="Unidade ${esc(it.numero)}" ${dis}>${unidOpts(it.unidade).replace(/ \(objeto\)| \(líquido\)/g,"").replace("Unidade","un").replace("Litros","L").replace("Quilos","kg")}</select></div></td>`;
+      if(c.qtd) return `<td class="qtdcell${it.qtd==null||it.qtd===""?" sem-qtd":""}"><div><input data-id="${esc(it.id)}" data-k="qtd" type="text" inputmode="decimal" data-qtd="1" value="${qtdFmt(it.qtd)}" aria-label="Quantidade ${esc(it.numero)}" ${dis}><select data-id="${esc(it.id)}" data-k="unidade" aria-label="Unidade ${esc(it.numero)}" ${dis}>${unidOpts(it.unidade).replace(/ \(objeto\)| \(líquido\)/g,"").replace("Unidade","un").replace("Litros","L").replace("Quilos","kg")}</select></div></td>`;
       if(c.chk) return `<td class="ck2cell">${checkCell(it,c.chk)}</td>`;
       if(c.discr){ const t=discrTxt(it); return `<td class="discr" data-discr="${esc(it.id)}" title="${esc((t?t+" · ":"")+"Clique para mudar os serviços")}">${esc(t)||'<span class="sub">Clique para escolher</span>'}</td>`; }
       if(c.nfst) return `<td class="pcell">${nfChip(it,true)}</td>`;
@@ -1299,9 +1332,10 @@ function renderSheet0(){
     ${rows.length?"":`<tr><td class="rn"></td><td class="ro" colspan="${cols.length}">Nenhum serviço encontrado.</td></tr>`}</tbody>`;
   $("#sheet").querySelectorAll("textarea.cresce").forEach(crescer);
   $("#sheet").querySelectorAll("tbody td:not(.rn):not(.obsico)").forEach(travarCelula);
-  // colunas congeladas: Data da OS e OS ficam paradas ao rolar para o lado
-  const L=[38,38+cols[0].w];
-  $("#sheet").querySelectorAll("tr").forEach(tr=>[1,2].forEach((k,j)=>{ const c=tr.children[k]; if(!c||c.colSpan>1) return; c.classList.add("fixa"); if(j===1) c.classList.add("fixa-ult"); c.style.left=L[j]+"px"; }));
+  // colunas congeladas: da Data da OS até o Prestador ficam paradas ao rolar para o lado (com qualquer zoom)
+  const nFixas=Math.max(2,cols.findIndex(c=>c.k==="prestador")+1), L=[];
+  for(let j=0,x=Math.round(38*escala);j<nFixas;j++){ L.push(x); x+=cols[j].w; }
+  $("#sheet").querySelectorAll("tr").forEach(tr=>L.forEach((left,j)=>{ const c=tr.children[j+1]; if(!c||c.colSpan>1) return; c.classList.add("fixa"); if(j===nFixas-1) c.classList.add("fixa-ult"); c.style.left=left+"px"; }));
 }
 // --- planilha: editar só com dois cliques ---
 function travarCelula(td){
@@ -1377,15 +1411,12 @@ $("#zVal").addEventListener("click",()=>setZoom(1));
 $("#sheetView").addEventListener("wheel",e=>{ if(!(e.ctrlKey||e.metaKey) || !e.target.closest(".sheet-scroll")) return; e.preventDefault(); zoomPasso(e.deltaY<0?1:-1); },{passive:false});
 let ajustar=false;
 function ajustarPlanilha(){
-  const t=$("#sheet"), sc=$("#sheetView .sheet-scroll");
-  t.style.zoom=zoom===1?"":String(zoom);
-  const mostrar=k=>{ $("#zVal").textContent=Math.round(k*100)+"%"; $("#zMenos").disabled=!ajustar&&zoom===ZOOMS[0]; $("#zMais").disabled=!ajustar&&zoom===ZOOMS[ZOOMS.length-1]; };
-  mostrar(zoom);
-  if(!ajustar || $("#sheetView").hidden) return;
-  t.style.zoom="";
-  // encolhe para caber, mas no máximo até 70% para a letra continuar legível; o que não couber rola para o lado
-  const k=Math.max(0.6,Math.min(1,(sc.clientWidth-2)/t.offsetWidth));
-  t.style.zoom=String(k); zoomFit=k; mostrar(k);
+  const sc=$("#sheetView .sheet-scroll");
+  let k=zoom;
+  // Ajustar à tela: encolhe para caber, mas no máximo até 60% para a letra continuar legível; o que não couber rola para o lado
+  if(ajustar){ if($("#sheetView").hidden||!sc.clientWidth||!larg1) k=escala; else { k=Math.max(0.6,Math.min(1,(sc.clientWidth-2)/larg1)); k=Math.round(k*100)/100; } zoomFit=k; }
+  $("#zVal").textContent=Math.round(k*100)+"%"; $("#zMenos").disabled=!ajustar&&zoom===ZOOMS[0]; $("#zMais").disabled=!ajustar&&zoom===ZOOMS[ZOOMS.length-1];
+  if(Math.abs(k-escala)>0.001){ escala=k; const sx=sc.scrollLeft/(sc.scrollWidth||1), sy=sc.scrollTop/(sc.scrollHeight||1); renderSheet0(); sc.scrollLeft=sx*sc.scrollWidth; sc.scrollTop=sy*sc.scrollHeight; }
 }
 function setAjustar(on){
   ajustar=on; document.body.classList.toggle("planilha-fit",on);
@@ -1854,6 +1885,7 @@ $("#nfFiltro").addEventListener("change",renderNotas);
 
 function setView(v){
   document.body.classList.toggle("view-planilha",v==="planilha");
+  document.body.classList.toggle("view-notas",v==="notas");
   if(v!=="planilha") maximizar(false);
   view=v; $("#sheetView").hidden=v!=="planilha"; $("#fichasView").hidden=v!=="fichas"; $("#notasView").hidden=v!=="notas"; $("#monitorView").hidden=v!=="monitor"; $("#equipeView").hidden=v!=="equipe"; $("#tabEquipe").setAttribute("aria-selected",v==="equipe");
   $("#tabMonitor").setAttribute("aria-selected",v==="monitor");
@@ -1869,7 +1901,7 @@ $("#tabNotas").addEventListener("click",()=>setView("notas"));
 $("#tabMonitor").addEventListener("click",()=>setView("monitor"));
 $("#tabEquipe").addEventListener("click",()=>setView("equipe"));
 // --- novidades: lista de atualizações; a bolinha vermelha aparece quando há novidade que a pessoa ainda não viu ---
-const NOVIDADES=[["2026-12-05", ["No quadro da aba OS, a primeira coluna ganhou o título Aguardando início do processo, como as outras duas."]], ["2026-12-04", ["Anexar NF na planilha voltou a funcionar: o botão Anexar NF (e o de ver os arquivos) abre com um clique, também no celular. Antes ele não respondia, e clicar duas vezes marcava ou desmarcava a NF recebida sem querer.", "Anexar foto pelo celular voltou a funcionar: fotos do iPhone (HEIC), fotos grandes e arquivos que chegavam sem tipo agora são convertidos para JPEG antes de enviar. Se uma foto não abrir, aparece o motivo e o que fazer.", "Os números e textos da planilha ficaram maiores (letra 18).", "As colunas da planilha ficaram mais juntas: cada uma tem só a largura do que está escrito nela.", "Para esconder ou mostrar as abas, clique no avião azul do logo, no alto do menu. Saiu o botão que ficava ao lado do título.", "O topo da planilha ficou compacto, em duas linhas: na de cima o título, os contadores (Aguardando início, Aguardando pagamento e Pago) e os botões; na de baixo a busca e os filtros.", "Observação: o balão laranja fica numa coluna só de ícones, logo depois do Valor NF, e ao clicar nele aparece o texto da observação. A coluna Observação, quando aberta, ficou com a cor normal da planilha.", "Zoom na planilha: os botões − e + aumentam ou diminuem (de 60% a 160%), e clicar no número volta para 100%. Também funciona com Ctrl + rodinha do mouse em cima da planilha. O zoom escolhido fica salvo neste aparelho."]], ["2026-11-17", ["Os centavos dos valores entram certo também no celular: em alguns teclados o número ia para o lugar errado (1500,75 virava 150.075,00 ou um número enorme). Agora o campo funciona com qualquer teclado, com vírgula ou ponto.", "A tabela ficou com cara de tabela de verdade: sem número nas linhas, sem as setinhas e sem os ícones de calendário. O campo de edição só aparece ao passar o mouse ou clicar na célula."]], ["2026-11-15", ["A planilha ganhou visual de tabela: sem as letras das colunas e sem a grade do Excel, com cabeçalho escuro e linhas alternadas.", "A letra da tabela ficou maior e mais nítida (fonte Inter)."]], ["2026-11-10", ["A caixa de Observação começa sempre fechada e fecha sozinha ao clicar fora dela.", "A OS excluída some na hora da planilha e não reaparece.", "Ajustar à tela encolhe a planilha só até um tamanho legível; o que não couber dá para rolar para o lado."]], ["2026-11-09", ["Nova coluna Confirmação do serviço na planilha, logo depois do Recebimento da nota fiscal: Pendente ou Confirmado (em roxo), com o nome de quem confirmou e a data. Também aparece na OS e no Excel."]], ["2026-11-05", ["Discriminação virou uma lista de serviços: escolha um ou vários, e cada um aparece ao lado. Em \"Outro serviço…\" dá para criar um novo.", "Anexe o arquivo da nota fiscal direto na planilha (Anexar NF / Ver NF) e nos detalhes da OS.", "Caixa de Observação que abre e fecha na planilha, na OS e na nota fiscal. A coluna Observação da planilha pode ser ocultada.", "Novidades: esta lista com todas as atualizações do site.", "Aba Nota Fiscal: filtro por Processo de pagamento pendente, Pago e Pagamento pendente, e o status do pagamento em cada nota.", "Os cartões de nota fiscal não mostram mais a lista de serviços.", "No quadro da aba OS, cada cartão mostra Data / Prestador de serviço / Local.", "Saíram as caixas de legenda acima da planilha.", "A coluna Observação da planilha fica logo depois de Valor NF.", "Dá para anexar vários arquivos da nota fiscal na mesma OS, escolhendo vários de uma vez ou anexando mais depois.", "A janela de arquivos ficou mais larga e mostra o nome inteiro de cada arquivo.", "Os cartões da aba Nota Fiscal mostram os arquivos anexados, com o nome inteiro e o botão Ver, e dá para anexar dali.", "Saiu o Total geral da aba Nota Fiscal.", "Nº da OS e da NF começam em 000000 e os números digitados entram pela direita (427 vira 000427).", "O Valor da NF vem igual ao Valor da OS; se for diferente, é só digitar o valor da nota.", "A coluna Observação começa oculta (botão Mostrar observações). Linhas com observação mostram um balão no número da linha.", "A linha da planilha fica mais destacada ao passar o mouse ou editar.", "Administradores podem excluir uma OS direto na planilha (botão Excluir na linha, com confirmação).", "Clicar na Discriminação da planilha abre a lista de serviços numa janela para mudar ali mesmo.", "A coluna Observação volta a começar oculta para todos.", "Anexar arquivo não marca mais a NF como recebida: ela fica recebida quando o número da NF é preenchido ou quando alguém marca.", "Planilha com painéis congelados, como no Excel: o cabeçalho fica fixo ao rolar para baixo e as colunas Data da OS e OS ficam fixas ao rolar para o lado.", "Apagar o número da NF (deixando 000000) volta o status para Aguardando a nota fiscal.", "Datas da planilha só com números e ano de 2 dígitos (05/11/26); para digitar, 051126.", "Local, Prestador e Discriminação ficam da largura do nome; a Observação cresce para mostrar o texto todo.", "No celular só o cabeçalho fica congelado.", "Excluir OS e Remover arquivo pedem confirmação com SIM e VOLTAR.", "A OS excluída some da planilha na hora, sem precisar atualizar a página.", "A discriminação escrita nas OS antigas passou a ser o item da Discriminação, e os 13 serviços que vinham marcados por padrão saíram."]], ["2026-11-04", ["Valores mostram o ,00 enquanto você digita, com o ponto do milhar aparecendo na hora.", "A coluna Data da OS passou a ser a primeira da planilha.", "Números de OS e de nota fiscal sempre com 6 dígitos (011 vira 000011).", "Valor unitário com 6 casas depois da vírgula, quantidade com ponto no milhar e valores zerados como 0,00.", "OS em ordem de data, da mais recente para a mais antiga. O mesmo número de OS pode ser usado mais de uma vez."]], ["2026-11-03", ["Filtros na planilha: Nota fiscal, Início do processo, Pagamento, Prestador, Mês da OS e Moeda.", "Planilha com 3 status (Recebimento da nota fiscal, Início do processo e Pagamento) e legenda das cores.", "Recebimento da nota fiscal pode ser marcado com um clique, mesmo antes de lançar a nota.", "Aba OS com quadro de pagamento e cards do topo: Aguardando a nota fiscal, Aguardando o início do processo de pagamento e Pendente de pagamento.", "Saíram o check Ciente e a linha TOTAL. Confirmado virou Processo de pagamento.", "Notas fiscais passam a ser criadas só pela aba Nota Fiscal, com anexo do arquivo (PDF ou foto).", "Datas aceitam o ano com 2 dígitos (26 vira 2026) e a planilha ficou mais compacta.", "Novas fotos de fundo e no menu das abas.", "Site ligado ao banco de dados: login com senha e as mesmas OS em todos os aparelhos.", "Número da OS editável, valor em real ou dólar, valor unitário e perfil Desenvolvedor."]], ["2026-10-30", ["Foto do jato no fundo da página.", "Planilha: Ajustar à tela, maximizar e esconder as abas.", "Checks de confirmação e pagamento na planilha e na OS.", "Quantidade com unidade (unidade, litros ou quilos).", "Aba Equipe para criar contas, aba Monitor e histórico de ações.", "Login com troca de senha no primeiro acesso e vencimento da nota fiscal."]], ["2026-10-29", ["Primeira versão: planilha de OS, nota fiscal e geração de Excel."]]];
+const NOVIDADES=[["2026-12-09", ["Nota Fiscal: o topo (título, números, busca e filtro) fica parado e só a lista de notas rola.", "Nota Fiscal: o valor total da nota aparece em dólar (US$) quando a OS é em dólar; antes aparecia sempre em R$.", "O app passou a se chamar Controle de Notas Falcon 900 PT-LBM.", "Planilha: ao rolar para o lado, ficam paradas as colunas Data da OS, OS, Local e Prestador.", "Planilha: quando a OS não tem quantidade, a unidade (un, L, kg) fica oculta. Para escolher, passe o mouse ou clique na célula.", "Planilha: o balão de observação ficou num laranja mais claro."]], ["2026-12-05", ["As colunas Data da OS e OS (e o cabeçalho) ficam fixas com qualquer zoom da planilha e em qualquer navegador. O zoom agora aumenta ou diminui as letras e as colunas da própria planilha, sem usar o zoom do navegador.", "No quadro da aba OS, a primeira coluna ganhou o título Aguardando início do processo, como as outras duas."]], ["2026-12-04", ["Anexar NF na planilha voltou a funcionar: o botão Anexar NF (e o de ver os arquivos) abre com um clique, também no celular. Antes ele não respondia, e clicar duas vezes marcava ou desmarcava a NF recebida sem querer.", "Anexar foto pelo celular voltou a funcionar: fotos do iPhone (HEIC), fotos grandes e arquivos que chegavam sem tipo agora são convertidos para JPEG antes de enviar. Se uma foto não abrir, aparece o motivo e o que fazer.", "Os números e textos da planilha ficaram maiores (letra 18).", "As colunas da planilha ficaram mais juntas: cada uma tem só a largura do que está escrito nela.", "Para esconder ou mostrar as abas, clique no avião azul do logo, no alto do menu. Saiu o botão que ficava ao lado do título.", "O topo da planilha ficou compacto, em duas linhas: na de cima o título, os contadores (Aguardando início, Aguardando pagamento e Pago) e os botões; na de baixo a busca e os filtros.", "Observação: o balão laranja fica numa coluna só de ícones, logo depois do Valor NF, e ao clicar nele aparece o texto da observação. A coluna Observação, quando aberta, ficou com a cor normal da planilha.", "Zoom na planilha: os botões − e + aumentam ou diminuem (de 60% a 160%), e clicar no número volta para 100%. Também funciona com Ctrl + rodinha do mouse em cima da planilha. O zoom escolhido fica salvo neste aparelho."]], ["2026-11-17", ["Os centavos dos valores entram certo também no celular: em alguns teclados o número ia para o lugar errado (1500,75 virava 150.075,00 ou um número enorme). Agora o campo funciona com qualquer teclado, com vírgula ou ponto.", "A tabela ficou com cara de tabela de verdade: sem número nas linhas, sem as setinhas e sem os ícones de calendário. O campo de edição só aparece ao passar o mouse ou clicar na célula."]], ["2026-11-15", ["A planilha ganhou visual de tabela: sem as letras das colunas e sem a grade do Excel, com cabeçalho escuro e linhas alternadas.", "A letra da tabela ficou maior e mais nítida (fonte Inter)."]], ["2026-11-10", ["A caixa de Observação começa sempre fechada e fecha sozinha ao clicar fora dela.", "A OS excluída some na hora da planilha e não reaparece.", "Ajustar à tela encolhe a planilha só até um tamanho legível; o que não couber dá para rolar para o lado."]], ["2026-11-09", ["Nova coluna Confirmação do serviço na planilha, logo depois do Recebimento da nota fiscal: Pendente ou Confirmado (em roxo), com o nome de quem confirmou e a data. Também aparece na OS e no Excel."]], ["2026-11-05", ["Discriminação virou uma lista de serviços: escolha um ou vários, e cada um aparece ao lado. Em \"Outro serviço…\" dá para criar um novo.", "Anexe o arquivo da nota fiscal direto na planilha (Anexar NF / Ver NF) e nos detalhes da OS.", "Caixa de Observação que abre e fecha na planilha, na OS e na nota fiscal. A coluna Observação da planilha pode ser ocultada.", "Novidades: esta lista com todas as atualizações do site.", "Aba Nota Fiscal: filtro por Processo de pagamento pendente, Pago e Pagamento pendente, e o status do pagamento em cada nota.", "Os cartões de nota fiscal não mostram mais a lista de serviços.", "No quadro da aba OS, cada cartão mostra Data / Prestador de serviço / Local.", "Saíram as caixas de legenda acima da planilha.", "A coluna Observação da planilha fica logo depois de Valor NF.", "Dá para anexar vários arquivos da nota fiscal na mesma OS, escolhendo vários de uma vez ou anexando mais depois.", "A janela de arquivos ficou mais larga e mostra o nome inteiro de cada arquivo.", "Os cartões da aba Nota Fiscal mostram os arquivos anexados, com o nome inteiro e o botão Ver, e dá para anexar dali.", "Saiu o Total geral da aba Nota Fiscal.", "Nº da OS e da NF começam em 000000 e os números digitados entram pela direita (427 vira 000427).", "O Valor da NF vem igual ao Valor da OS; se for diferente, é só digitar o valor da nota.", "A coluna Observação começa oculta (botão Mostrar observações). Linhas com observação mostram um balão no número da linha.", "A linha da planilha fica mais destacada ao passar o mouse ou editar.", "Administradores podem excluir uma OS direto na planilha (botão Excluir na linha, com confirmação).", "Clicar na Discriminação da planilha abre a lista de serviços numa janela para mudar ali mesmo.", "A coluna Observação volta a começar oculta para todos.", "Anexar arquivo não marca mais a NF como recebida: ela fica recebida quando o número da NF é preenchido ou quando alguém marca.", "Planilha com painéis congelados, como no Excel: o cabeçalho fica fixo ao rolar para baixo e as colunas Data da OS e OS ficam fixas ao rolar para o lado.", "Apagar o número da NF (deixando 000000) volta o status para Aguardando a nota fiscal.", "Datas da planilha só com números e ano de 2 dígitos (05/11/26); para digitar, 051126.", "Local, Prestador e Discriminação ficam da largura do nome; a Observação cresce para mostrar o texto todo.", "No celular só o cabeçalho fica congelado.", "Excluir OS e Remover arquivo pedem confirmação com SIM e VOLTAR.", "A OS excluída some da planilha na hora, sem precisar atualizar a página.", "A discriminação escrita nas OS antigas passou a ser o item da Discriminação, e os 13 serviços que vinham marcados por padrão saíram."]], ["2026-11-04", ["Valores mostram o ,00 enquanto você digita, com o ponto do milhar aparecendo na hora.", "A coluna Data da OS passou a ser a primeira da planilha.", "Números de OS e de nota fiscal sempre com 6 dígitos (011 vira 000011).", "Valor unitário com 6 casas depois da vírgula, quantidade com ponto no milhar e valores zerados como 0,00.", "OS em ordem de data, da mais recente para a mais antiga. O mesmo número de OS pode ser usado mais de uma vez."]], ["2026-11-03", ["Filtros na planilha: Nota fiscal, Início do processo, Pagamento, Prestador, Mês da OS e Moeda.", "Planilha com 3 status (Recebimento da nota fiscal, Início do processo e Pagamento) e legenda das cores.", "Recebimento da nota fiscal pode ser marcado com um clique, mesmo antes de lançar a nota.", "Aba OS com quadro de pagamento e cards do topo: Aguardando a nota fiscal, Aguardando o início do processo de pagamento e Pendente de pagamento.", "Saíram o check Ciente e a linha TOTAL. Confirmado virou Processo de pagamento.", "Notas fiscais passam a ser criadas só pela aba Nota Fiscal, com anexo do arquivo (PDF ou foto).", "Datas aceitam o ano com 2 dígitos (26 vira 2026) e a planilha ficou mais compacta.", "Novas fotos de fundo e no menu das abas.", "Site ligado ao banco de dados: login com senha e as mesmas OS em todos os aparelhos.", "Número da OS editável, valor em real ou dólar, valor unitário e perfil Desenvolvedor."]], ["2026-10-30", ["Foto do jato no fundo da página.", "Planilha: Ajustar à tela, maximizar e esconder as abas.", "Checks de confirmação e pagamento na planilha e na OS.", "Quantidade com unidade (unidade, litros ou quilos).", "Aba Equipe para criar contas, aba Monitor e histórico de ações.", "Login com troca de senha no primeiro acesso e vencimento da nota fiscal."]], ["2026-10-29", ["Primeira versão: planilha de OS, nota fiscal e geração de Excel."]]];
 const novVista=()=>{ try{ return localStorage.getItem("cs-novidades")||""; }catch(_){ return ""; } };
 const novChave=()=>NOVIDADES[0][0]+"|"+NOVIDADES[0][1].length;
 function marcarNovidades(){ $("#novoBadge").hidden=novVista()===novChave(); }
@@ -1892,15 +1924,15 @@ function barras(mapa,fmt){
 function renderMonitor(){
   if(view!=="monitor") return;
   const h=hojeISO(), em30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
-  const todas=[...items.filter(it=>numNf(it.nf?.numero)).map(it=>({num:it.nf.numero,venc:it.nf.vencimento,valor:valorNf(it),ref:it.numero,id:it.id,tipo:"os",pago:!!it.conf})),
-    ...notas.map(a=>({num:a.numero,venc:a.vencimento,valor:Number(a.valor)||0,ref:osDe(a)?.numero||"Avulsa",id:a.osId||"",tipo:"nf",pago:!!osDe(a)?.conf}))];
+  const todas=[...items.filter(it=>numNf(it.nf?.numero)).map(it=>({num:it.nf.numero,venc:it.nf.vencimento,valor:valorNf(it),moeda:moedaDe(it),ref:it.numero,id:it.id,tipo:"os",pago:!!it.conf})),
+    ...notas.map(a=>({num:a.numero,venc:a.vencimento,valor:Number(a.valor)||0,moeda:a.moeda||(osDe(a)?moedaDe(osDe(a)):"BRL"),ref:osDe(a)?.numero||"Avulsa",id:a.osId||"",tipo:"nf",pago:!!osDe(a)?.conf}))];
   const pagas=todas.filter(n=>n.pago), prox=todas.filter(n=>!n.pago&&n.venc&&n.venc>=h&&n.venc<=em30);
   const porPrest=new Map(), porLocal=new Map();
   items.forEach(it=>{ const v=Number(it.valorOs)||0;
     for(const [m,k] of [[porPrest,it.prestador||"Sem prestador"],[porLocal,it.aeroporto||"Sem local"]]){ const x=m.get(k)||{v:0,n:0}; x.v+=v; x.n++; m.set(k,x); } });
   const atv=[...items.flatMap(it=>(it.historico||[]).map(e=>({...e,ref:it.numero,id:it.id}))),
     ...notas.flatMap(a=>(a.historico||[]).map(e=>({...e,ref:"NF "+(a.numero||"—"),id:a.osId||""})))].sort((a,b)=>b.em.localeCompare(a.em)).slice(0,25);
-  const tabela=(l,vazio)=>l.length?`<table class="mini"><thead><tr><th>NF nº</th><th>Referência</th><th>Vencimento</th><th style="text-align:right">Valor</th></tr></thead><tbody>${l.map(n=>`<tr><td>${esc(n.num)}</td><td>${esc(n.ref)}</td><td>${dataBR(n.venc)}</td><td class="num">${brl(n.valor)}</td></tr>`).join("")}</tbody></table>`:`<div class="sub">${vazio}</div>`;
+  const tabela=(l,vazio)=>l.length?`<table class="mini"><thead><tr><th>NF nº</th><th>Referência</th><th>Vencimento</th><th style="text-align:right">Valor</th></tr></thead><tbody>${l.map(n=>`<tr><td>${esc(n.num)}</td><td>${esc(n.ref)}</td><td>${dataBR(n.venc)}</td><td class="num">${fmtMoeda(n.valor,n.moeda)}</td></tr>`).join("")}</tbody></table>`:`<div class="sub">${vazio}</div>`;
   const usuarios=[...new Set(atv.map(e=>e.por))];
   $("#monitor").innerHTML=`
     <section class="card wide"><h2>Resumo <small>atualizado agora</small></h2>
