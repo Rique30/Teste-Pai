@@ -571,6 +571,8 @@ details.hist-nf summary{cursor:pointer;color:var(--accent);font-weight:500;font-
 details.hist-nf .hist{margin-top:6px}
 /* equipe */
 body.papel-operador .so-admin{display:none!important}
+.mini-sel{font:500 .8rem var(--f-body);padding:4px 6px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)}
+body.papel-financeiro #btnNova,body.papel-financeiro #btnNovaNf,body.papel-financeiro [data-anexar],body.papel-financeiro #arqMais{display:none!important}
 .equipe-acoes{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
 .mini td .eu{font-size:.72rem;color:var(--muted);margin-left:6px}
 .cred{font-family:var(--f-mono);user-select:all}
@@ -714,7 +716,7 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
       <section id="equipeView" hidden>
         <section class="card">
           <h2>Membros da equipe <small id="equipeCount"></small></h2>
-          <p class="sub" style="margin:0 0 14px">Crie a conta de cada pessoa com uma senha provisória. No primeiro acesso ela troca por uma senha própria. <b>Administrador</b> faz tudo, inclusive gerenciar a equipe e excluir. <b>Desenvolvedor</b> tem tudo do administrador e a conta fica protegida: só outro desenvolvedor pode alterá-la ou removê-la. <b>Operador</b> cria e edita OS, dá OK no checklist e emite notas, mas não exclui nem gerencia a equipe.</p>
+          <p class="sub" style="margin:0 0 14px">Crie a conta de cada pessoa com uma senha provisória. No primeiro acesso ela troca por uma senha própria. <b>Administrador</b> faz tudo, inclusive gerenciar a equipe e excluir. <b>Desenvolvedor</b> tem tudo do administrador e a conta fica protegida: só outro desenvolvedor pode alterá-la ou removê-la. <b>Operador</b> cria e edita OS, dá OK no checklist e emite notas, mas não exclui nem gerencia a equipe. <b>Financeiro</b> vê tudo, mas só pode alterar o <b>Início do processo</b> e o <b>Pagamento</b>.</p>
           <div class="notice" id="equipeAviso" hidden></div>
           <div class="sheet-scroll" style="box-shadow:none"><table class="mini" id="equipeTabela"></table></div>
           <div class="row-actions"><button class="btn primary" type="button" id="btnNovoMembro">+ Novo membro</button></div>
@@ -798,7 +800,7 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
     <h2>Novo membro da equipe</h2>
     <div class="fields">
       <div class="field" style="grid-column:span 2"><label for="mNome">Nome</label><input id="mNome" required placeholder="Nome e sobrenome"></div>
-      <div class="field"><label for="mPapel">Perfil</label><select id="mPapel"><option value="operador">Operador</option><option value="admin">Administrador</option><option value="dev" id="mPapelDev">Desenvolvedor</option></select></div>
+      <div class="field"><label for="mPapel">Perfil</label><select id="mPapel"><option value="operador">Operador</option><option value="financeiro">Financeiro (só vê; altera só Início do processo e Pagamento)</option><option value="admin">Administrador</option><option value="dev" id="mPapelDev">Desenvolvedor</option></select></div>
       <div class="field" style="grid-column:span 2"><label for="mEmail">E-mail</label><input id="mEmail" type="email" required placeholder="pessoa@empresa.com.br"></div>
       <div class="field"><label for="mSenha">Senha provisória</label><input id="mSenha" class="mono" required minlength="10"></div>
     </div>
@@ -899,7 +901,9 @@ const CHECK_PADRAO = [
 ];
 const EXEMPLOS = [];
 
-let db=null, canWrite=false, items=[], selId=null, live=false;
+let db=null, canWrite=false, items=[], selId=null, live=false, permEscrita=true;
+// pode mexer no Início do processo e no Pagamento: quem pode editar tudo e o perfil Financeiro
+const podePag=()=>canWrite||((live?permEscrita:true)&&typeof ehFinanceiro==="function"&&ehFinanceiro());
 let notas=[];
 let checkPadrao=[...CHECK_PADRAO], keepPadrao=true;
 const $=s=>document.querySelector(s);
@@ -950,7 +954,7 @@ const euMesmo=()=>usuarioAtual?.email||"demo";
 // Regras dos dois checks: retorna {ok:boolean, motivo:string} para cada ação
 const CHK={exec:"① Processo de pagamento",conf:"② Pago",nfRec:"• Recebimento da nota fiscal",servConf:"• Confirmação do serviço"};
 function podeCheck(it,qual,marcar){
-  if(!canWrite) return {ok:false,motivo:"Sem permissão para alterar."};
+  if(!(qual==="exec"||qual==="conf"?podePag():canWrite)) return {ok:false,motivo:"Sem permissão para alterar."};
   if(!marcar && live && it[qual]?.email!==euMesmo() && !ehAdmin()) return {ok:false,motivo:`Só quem marcou o ${CHK[qual].slice(2)} ou um administrador pode retirar este check.`};
   return {ok:true};
 }
@@ -1161,18 +1165,18 @@ function marcarConfServico(it){
 }
 const quemPag=it=>{ const a=it.conf||it.exec; return a?`<span class="pwho">${esc(a.por)} · ${curto(a.em)}</span>`:""; };
 function iniBotao(it){
-  const on=!!(it.exec||it.conf), dis=canWrite?"":"disabled", a=it.exec||it.conf;
+  const on=!!(it.exec||it.conf), dis=podePag()?"":"disabled", a=it.exec||it.conf;
   return `<button type="button" class="pchip ${on?"s1":"s0"}" data-ini="${esc(it.id)}" ${dis} title="Clique para ${on?"desmarcar":"marcar o início do processo de pagamento"}"><i></i>${on?"Processo iniciado":"Aguardando início"}</button>${a?`<span class="pwho">${esc(a.por)} · ${curto(a.em)}</span>`:""}`;
 }
 function pagoBotao(it){
-  const on=!!it.conf, dis=canWrite?"":"disabled";
+  const on=!!it.conf, dis=podePag()?"":"disabled";
   return `<button type="button" class="pchip ${on?"s2":"s0"}" data-pago="${esc(it.id)}" ${dis} title="Clique para ${on?"desmarcar":"marcar como pago"}"><i></i>${on?"Pago":"Pendente de pagamento"}</button>${on?`<span class="pwho">${esc(it.conf.por)} · ${curto(it.conf.em)}</span>`:""}`;
 }
 // muda o pagamento para 0 (a pagar), 1 (em processo) ou 2 (pago), respeitando quem pode desmarcar
 function mudarPagamento(it,novo){
   const s=pagEstado(it); if(novo===s) return;
   const falha=m=>{ notice(m); render(); renderSheet(); };
-  if(!canWrite) return falha("Sem permissão para alterar.");
+  if(!podePag()) return falha("Sem permissão para alterar.");
   const patch={};
   if(novo<2 && it.conf){ const r=podeCheck(it,"conf",false); if(!r.ok) return falha(r.motivo); patch.conf=null; }
   if(novo<1 && it.exec){ const r=podeCheck(it,"exec",false); if(!r.ok) return falha(r.motivo); patch.exec=null; }
@@ -1198,7 +1202,7 @@ function renderPagamentos(){
     // a OS movida por último fica no topo da coluna; as demais seguem pela data
     const l=items.filter(it=>pagEstado(it)===s&&casa(it)).sort((a,b)=>String(b.movidoEm||"").localeCompare(String(a.movidoEm||""))||String(b.data||"").localeCompare(String(a.data||"")));
     return `<div class="pg-col${osColuna===String(s)?" so":""}" data-pgcol="${s}"><div class="pg-col-h">${s?`<span class="pchip s${s}"><i></i>${PAG[s]}</span>`:`<span class="pchip ini0"><i></i>Aguardando início do processo</span>`}<span>${l.length} OS</span></div>
-      <div class="pg-cards">${l.map(it=>`<article class="pg-card${novaMov(it)?" novo":""}" data-pgcard="${esc(it.id)}" draggable="${canWrite}" title="Clique para editar${canWrite?" · arraste para outra coluna":""}" aria-current="${it.id===selId}">${novaMov(it)?`<span class="pg-novo" title="Movida em ${esc(curto(it.movidoEm))}">Novo</span>`:""}
+      <div class="pg-cards">${l.map(it=>`<article class="pg-card${novaMov(it)?" novo":""}" data-pgcard="${esc(it.id)}" draggable="${podePag()}" title="Clique para editar${podePag()?" · arraste para outra coluna":""}" aria-current="${it.id===selId}">${novaMov(it)?`<span class="pg-novo" title="Movida em ${esc(curto(it.movidoEm))}">Novo</span>`:""}
         <div class="t"><button type="button" data-pgopen="${esc(it.id)}" title="Editar a OS">${esc(it.numero)}</button><span>${fmtMoeda(it.valorOs,moedaDe(it))}</span></div>
         <div class="m">${dataBR(it.data)} / ${esc(it.prestador||"—")} / ${esc(it.aeroporto||"—")}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${nfChip(it)}${confBotao(it,false)}</div>
@@ -1218,7 +1222,7 @@ $("#pgBoard").addEventListener("click",e=>{
 let arrastoId=null;
 const limparArrasto=()=>document.querySelectorAll("#pgBoard .arrastando,#pgBoard .alvo").forEach(x=>x.classList.remove("arrastando","alvo"));
 $("#pgBoard").addEventListener("dragstart",e=>{
-  const c=e.target.closest?.("[data-pgcard]"); if(!c||!canWrite){ e.preventDefault(); return; }
+  const c=e.target.closest?.("[data-pgcard]"); if(!c||!podePag()){ e.preventDefault(); return; }
   arrastoId=c.dataset.pgcard; e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain",arrastoId);
   requestAnimationFrame(()=>c.classList.add("arrastando"));
 });
@@ -1236,7 +1240,7 @@ $("#pgBoard").addEventListener("drop",e=>{
 });
 function moverPagamento(it,para){
   const de=pagEstado(it); if(de===para) return;
-  if(!canWrite){ notice("Sem permissão para alterar."); return; }
+  if(!podePag()){ notice("Sem permissão para alterar."); return; }
   const assin={por:quem(),email:euMesmo(),em:new Date().toISOString()};
   const patch={exec:para>=1?(it.exec||assin):null, conf:para===2?(it.conf||assin):null, movidoEm:assin.em};
   for(const q of ["exec","conf"]) if(it[q]&&!patch[q]){ const r=podeCheck(it,q,false); if(!r.ok){ notice(r.motivo); render(); return; } }
@@ -1664,7 +1668,7 @@ function renderNotas(){
   const rowsAv=notas.filter(a=>passa(estAv(a),a.vencimento) && has([a.numero,a.aeroporto,a.prestador,a.obs,...(a.servicos||[])]));
   const pagPill=e=>`<span class="pchip s${e}"><i></i>${["Processo de pagamento pendente","Em processo de pagamento","Pago"][e]}</span>`;
   // botão de avançar: Aguardando início → Em processo de pagamento → Pago (só para nota ligada a uma OS)
-  const avancar=os=>{ if(!os||!canWrite) return ""; const e=pagEstado(os); if(e>=2) return "";
+  const avancar=os=>{ if(!os||!podePag()) return ""; const e=pagEstado(os); if(e>=2) return "";
     return `<button type="button" class="avancar" data-avancar="${esc(os.id)}" title="${e?"Marcar esta nota como paga":"Iniciar o processo de pagamento desta nota"}"><i aria-hidden="true"></i>${e?"Marcar como Pago":"Iniciar processo de pagamento"}</button>`; };
   const card=(v,t,n)=>`<button type="button" data-nfres="${v}" aria-pressed="${f===v}"><span>${t}</span><strong>${n}</strong></button>`;
   $("#notasResumo").innerHTML=card("","Total de notas",estados.length)+card("proc","Aguardando início do processo",estados.filter(e=>e===0).length)+card("pend","Aguardando pagamento",estados.filter(e=>e===1).length)+card("venc","Vencidas não pagas",nVenc);
@@ -1709,7 +1713,7 @@ function aPickUpdate(){
   $("#aPickAll").textContent=n===all.length?"Desmarcar todos":"Marcar todos";
 }
 function abrirNf(a,osId){
-  if(!canWrite && live){ notice("Você não tem permissão para criar notas."); return; }
+  if(!canWrite && (live||ehFinanceiro())){ notice("Você não tem permissão para criar notas."); return; }
   editNfId=a?a.id:null; $("#formNf").reset();
   $("#dlgNfTitulo").textContent=a?"Editar nota fiscal":"Nova nota fiscal"; $("#aSalvar").textContent=a?"Salvar nota fiscal":"Criar nota fiscal";
   const hoje=new Date().toISOString().slice(0,10);
@@ -2009,7 +2013,7 @@ $("#tabNotas").addEventListener("click",()=>setView("notas"));
 $("#tabMonitor").addEventListener("click",()=>setView("monitor"));
 $("#tabEquipe").addEventListener("click",()=>setView("equipe"));
 // --- novidades: lista de atualizações; a bolinha vermelha aparece quando há novidade que a pessoa ainda não viu ---
-const NOVIDADES=[["2026-12-09", ["No celular, nas abas OS e Nota Fiscal os quadros do topo ficaram pequenos e, junto com a busca e o filtro, ficam parados no topo enquanto a lista rola.", "Aba OS: o topo ficou igual ao da Nota Fiscal, com os quadros Total de OS, Aguardando início do processo, Aguardando pagamento e Pago (clique num quadro para ver só aquela coluna) e uma busca por OS, local, prestador, serviço ou NF.", "Nota Fiscal: o filtro de status ganhou cor para chamar atenção (amarelo forte em Aguardando início do processo, vermelho em Vencidas, amarelo claro em Aguardando pagamento, verde em Pagas).", "A aba Nota Fiscal agora sempre abre mostrando as notas em Aguardando início do processo. Para ver as outras, é só trocar o filtro ou clicar nos quadros do topo.", "Planilha: a última coluna ficou larga, então dá para rolar para o lado até a coluna Valor NF (ou qualquer outra) ficar logo ao lado do Prestador.", "Ao anexar o arquivo de uma NF, abre uma mensagem pronta (prestador, serviço, OS, NF, datas, valor e arquivos) com os botões Copiar, Abrir no WhatsApp e Abrir no e-mail. Na aba Nota Fiscal, o botão Mensagem de cada nota abre a mesma janela.", "Nota Fiscal: o topo (título, números, busca e filtro) fica parado e só a lista de notas rola.", "Nota Fiscal: o valor total da nota aparece em dólar (US$) quando a OS é em dólar; antes aparecia sempre em R$.", "O app passou a se chamar Controle de Notas Falcon 900 PT-LBM.", "Planilha: ao rolar para o lado, ficam paradas as colunas Data da OS, OS, Local e Prestador.", "Planilha: quando a OS não tem quantidade, a unidade (un, L, kg) fica oculta. Para escolher, passe o mouse ou clique na célula.", "Planilha: o balão de observação ficou num laranja mais claro."]], ["2026-12-05", ["As colunas Data da OS e OS (e o cabeçalho) ficam fixas com qualquer zoom da planilha e em qualquer navegador. O zoom agora aumenta ou diminui as letras e as colunas da própria planilha, sem usar o zoom do navegador.", "No quadro da aba OS, a primeira coluna ganhou o título Aguardando início do processo, como as outras duas."]], ["2026-12-04", ["Anexar NF na planilha voltou a funcionar: o botão Anexar NF (e o de ver os arquivos) abre com um clique, também no celular. Antes ele não respondia, e clicar duas vezes marcava ou desmarcava a NF recebida sem querer.", "Anexar foto pelo celular voltou a funcionar: fotos do iPhone (HEIC), fotos grandes e arquivos que chegavam sem tipo agora são convertidos para JPEG antes de enviar. Se uma foto não abrir, aparece o motivo e o que fazer.", "Os números e textos da planilha ficaram maiores (letra 18).", "As colunas da planilha ficaram mais juntas: cada uma tem só a largura do que está escrito nela.", "Para esconder ou mostrar as abas, clique no avião azul do logo, no alto do menu. Saiu o botão que ficava ao lado do título.", "O topo da planilha ficou compacto, em duas linhas: na de cima o título, os contadores (Aguardando início, Aguardando pagamento e Pago) e os botões; na de baixo a busca e os filtros.", "Observação: o balão laranja fica numa coluna só de ícones, logo depois do Valor NF, e ao clicar nele aparece o texto da observação. A coluna Observação, quando aberta, ficou com a cor normal da planilha.", "Zoom na planilha: os botões − e + aumentam ou diminuem (de 60% a 160%), e clicar no número volta para 100%. Também funciona com Ctrl + rodinha do mouse em cima da planilha. O zoom escolhido fica salvo neste aparelho."]], ["2026-11-17", ["Os centavos dos valores entram certo também no celular: em alguns teclados o número ia para o lugar errado (1500,75 virava 150.075,00 ou um número enorme). Agora o campo funciona com qualquer teclado, com vírgula ou ponto.", "A tabela ficou com cara de tabela de verdade: sem número nas linhas, sem as setinhas e sem os ícones de calendário. O campo de edição só aparece ao passar o mouse ou clicar na célula."]], ["2026-11-15", ["A planilha ganhou visual de tabela: sem as letras das colunas e sem a grade do Excel, com cabeçalho escuro e linhas alternadas.", "A letra da tabela ficou maior e mais nítida (fonte Inter)."]], ["2026-11-10", ["A caixa de Observação começa sempre fechada e fecha sozinha ao clicar fora dela.", "A OS excluída some na hora da planilha e não reaparece.", "Ajustar à tela encolhe a planilha só até um tamanho legível; o que não couber dá para rolar para o lado."]], ["2026-11-09", ["Nova coluna Confirmação do serviço na planilha, logo depois do Recebimento da nota fiscal: Pendente ou Confirmado (em roxo), com o nome de quem confirmou e a data. Também aparece na OS e no Excel."]], ["2026-11-05", ["Discriminação virou uma lista de serviços: escolha um ou vários, e cada um aparece ao lado. Em \"Outro serviço…\" dá para criar um novo.", "Anexe o arquivo da nota fiscal direto na planilha (Anexar NF / Ver NF) e nos detalhes da OS.", "Caixa de Observação que abre e fecha na planilha, na OS e na nota fiscal. A coluna Observação da planilha pode ser ocultada.", "Novidades: esta lista com todas as atualizações do site.", "Aba Nota Fiscal: filtro por Processo de pagamento pendente, Pago e Pagamento pendente, e o status do pagamento em cada nota.", "Os cartões de nota fiscal não mostram mais a lista de serviços.", "No quadro da aba OS, cada cartão mostra Data / Prestador de serviço / Local.", "Saíram as caixas de legenda acima da planilha.", "A coluna Observação da planilha fica logo depois de Valor NF.", "Dá para anexar vários arquivos da nota fiscal na mesma OS, escolhendo vários de uma vez ou anexando mais depois.", "A janela de arquivos ficou mais larga e mostra o nome inteiro de cada arquivo.", "Os cartões da aba Nota Fiscal mostram os arquivos anexados, com o nome inteiro e o botão Ver, e dá para anexar dali.", "Saiu o Total geral da aba Nota Fiscal.", "Nº da OS e da NF começam em 000000 e os números digitados entram pela direita (427 vira 000427).", "O Valor da NF vem igual ao Valor da OS; se for diferente, é só digitar o valor da nota.", "A coluna Observação começa oculta (botão Mostrar observações). Linhas com observação mostram um balão no número da linha.", "A linha da planilha fica mais destacada ao passar o mouse ou editar.", "Administradores podem excluir uma OS direto na planilha (botão Excluir na linha, com confirmação).", "Clicar na Discriminação da planilha abre a lista de serviços numa janela para mudar ali mesmo.", "A coluna Observação volta a começar oculta para todos.", "Anexar arquivo não marca mais a NF como recebida: ela fica recebida quando o número da NF é preenchido ou quando alguém marca.", "Planilha com painéis congelados, como no Excel: o cabeçalho fica fixo ao rolar para baixo e as colunas Data da OS e OS ficam fixas ao rolar para o lado.", "Apagar o número da NF (deixando 000000) volta o status para Aguardando a nota fiscal.", "Datas da planilha só com números e ano de 2 dígitos (05/11/26); para digitar, 051126.", "Local, Prestador e Discriminação ficam da largura do nome; a Observação cresce para mostrar o texto todo.", "No celular só o cabeçalho fica congelado.", "Excluir OS e Remover arquivo pedem confirmação com SIM e VOLTAR.", "A OS excluída some da planilha na hora, sem precisar atualizar a página.", "A discriminação escrita nas OS antigas passou a ser o item da Discriminação, e os 13 serviços que vinham marcados por padrão saíram."]], ["2026-11-04", ["Valores mostram o ,00 enquanto você digita, com o ponto do milhar aparecendo na hora.", "A coluna Data da OS passou a ser a primeira da planilha.", "Números de OS e de nota fiscal sempre com 6 dígitos (011 vira 000011).", "Valor unitário com 6 casas depois da vírgula, quantidade com ponto no milhar e valores zerados como 0,00.", "OS em ordem de data, da mais recente para a mais antiga. O mesmo número de OS pode ser usado mais de uma vez."]], ["2026-11-03", ["Filtros na planilha: Nota fiscal, Início do processo, Pagamento, Prestador, Mês da OS e Moeda.", "Planilha com 3 status (Recebimento da nota fiscal, Início do processo e Pagamento) e legenda das cores.", "Recebimento da nota fiscal pode ser marcado com um clique, mesmo antes de lançar a nota.", "Aba OS com quadro de pagamento e cards do topo: Aguardando a nota fiscal, Aguardando o início do processo de pagamento e Pendente de pagamento.", "Saíram o check Ciente e a linha TOTAL. Confirmado virou Processo de pagamento.", "Notas fiscais passam a ser criadas só pela aba Nota Fiscal, com anexo do arquivo (PDF ou foto).", "Datas aceitam o ano com 2 dígitos (26 vira 2026) e a planilha ficou mais compacta.", "Novas fotos de fundo e no menu das abas.", "Site ligado ao banco de dados: login com senha e as mesmas OS em todos os aparelhos.", "Número da OS editável, valor em real ou dólar, valor unitário e perfil Desenvolvedor."]], ["2026-10-30", ["Foto do jato no fundo da página.", "Planilha: Ajustar à tela, maximizar e esconder as abas.", "Checks de confirmação e pagamento na planilha e na OS.", "Quantidade com unidade (unidade, litros ou quilos).", "Aba Equipe para criar contas, aba Monitor e histórico de ações.", "Login com troca de senha no primeiro acesso e vencimento da nota fiscal."]], ["2026-10-29", ["Primeira versão: planilha de OS, nota fiscal e geração de Excel."]]];
+const NOVIDADES=[["2026-12-09", ["Novo perfil Financeiro (Equipe): a pessoa vê tudo, mas só pode alterar o Início do processo e o Pagamento. O servidor confere a mesma regra.", "No celular, nas abas OS e Nota Fiscal os quadros do topo ficaram pequenos e, junto com a busca e o filtro, ficam parados no topo enquanto a lista rola.", "Aba OS: o topo ficou igual ao da Nota Fiscal, com os quadros Total de OS, Aguardando início do processo, Aguardando pagamento e Pago (clique num quadro para ver só aquela coluna) e uma busca por OS, local, prestador, serviço ou NF.", "Nota Fiscal: o filtro de status ganhou cor para chamar atenção (amarelo forte em Aguardando início do processo, vermelho em Vencidas, amarelo claro em Aguardando pagamento, verde em Pagas).", "A aba Nota Fiscal agora sempre abre mostrando as notas em Aguardando início do processo. Para ver as outras, é só trocar o filtro ou clicar nos quadros do topo.", "Planilha: a última coluna ficou larga, então dá para rolar para o lado até a coluna Valor NF (ou qualquer outra) ficar logo ao lado do Prestador.", "Ao anexar o arquivo de uma NF, abre uma mensagem pronta (prestador, serviço, OS, NF, datas, valor e arquivos) com os botões Copiar, Abrir no WhatsApp e Abrir no e-mail. Na aba Nota Fiscal, o botão Mensagem de cada nota abre a mesma janela.", "Nota Fiscal: o topo (título, números, busca e filtro) fica parado e só a lista de notas rola.", "Nota Fiscal: o valor total da nota aparece em dólar (US$) quando a OS é em dólar; antes aparecia sempre em R$.", "O app passou a se chamar Controle de Notas Falcon 900 PT-LBM.", "Planilha: ao rolar para o lado, ficam paradas as colunas Data da OS, OS, Local e Prestador.", "Planilha: quando a OS não tem quantidade, a unidade (un, L, kg) fica oculta. Para escolher, passe o mouse ou clique na célula.", "Planilha: o balão de observação ficou num laranja mais claro."]], ["2026-12-05", ["As colunas Data da OS e OS (e o cabeçalho) ficam fixas com qualquer zoom da planilha e em qualquer navegador. O zoom agora aumenta ou diminui as letras e as colunas da própria planilha, sem usar o zoom do navegador.", "No quadro da aba OS, a primeira coluna ganhou o título Aguardando início do processo, como as outras duas."]], ["2026-12-04", ["Anexar NF na planilha voltou a funcionar: o botão Anexar NF (e o de ver os arquivos) abre com um clique, também no celular. Antes ele não respondia, e clicar duas vezes marcava ou desmarcava a NF recebida sem querer.", "Anexar foto pelo celular voltou a funcionar: fotos do iPhone (HEIC), fotos grandes e arquivos que chegavam sem tipo agora são convertidos para JPEG antes de enviar. Se uma foto não abrir, aparece o motivo e o que fazer.", "Os números e textos da planilha ficaram maiores (letra 18).", "As colunas da planilha ficaram mais juntas: cada uma tem só a largura do que está escrito nela.", "Para esconder ou mostrar as abas, clique no avião azul do logo, no alto do menu. Saiu o botão que ficava ao lado do título.", "O topo da planilha ficou compacto, em duas linhas: na de cima o título, os contadores (Aguardando início, Aguardando pagamento e Pago) e os botões; na de baixo a busca e os filtros.", "Observação: o balão laranja fica numa coluna só de ícones, logo depois do Valor NF, e ao clicar nele aparece o texto da observação. A coluna Observação, quando aberta, ficou com a cor normal da planilha.", "Zoom na planilha: os botões − e + aumentam ou diminuem (de 60% a 160%), e clicar no número volta para 100%. Também funciona com Ctrl + rodinha do mouse em cima da planilha. O zoom escolhido fica salvo neste aparelho."]], ["2026-11-17", ["Os centavos dos valores entram certo também no celular: em alguns teclados o número ia para o lugar errado (1500,75 virava 150.075,00 ou um número enorme). Agora o campo funciona com qualquer teclado, com vírgula ou ponto.", "A tabela ficou com cara de tabela de verdade: sem número nas linhas, sem as setinhas e sem os ícones de calendário. O campo de edição só aparece ao passar o mouse ou clicar na célula."]], ["2026-11-15", ["A planilha ganhou visual de tabela: sem as letras das colunas e sem a grade do Excel, com cabeçalho escuro e linhas alternadas.", "A letra da tabela ficou maior e mais nítida (fonte Inter)."]], ["2026-11-10", ["A caixa de Observação começa sempre fechada e fecha sozinha ao clicar fora dela.", "A OS excluída some na hora da planilha e não reaparece.", "Ajustar à tela encolhe a planilha só até um tamanho legível; o que não couber dá para rolar para o lado."]], ["2026-11-09", ["Nova coluna Confirmação do serviço na planilha, logo depois do Recebimento da nota fiscal: Pendente ou Confirmado (em roxo), com o nome de quem confirmou e a data. Também aparece na OS e no Excel."]], ["2026-11-05", ["Discriminação virou uma lista de serviços: escolha um ou vários, e cada um aparece ao lado. Em \"Outro serviço…\" dá para criar um novo.", "Anexe o arquivo da nota fiscal direto na planilha (Anexar NF / Ver NF) e nos detalhes da OS.", "Caixa de Observação que abre e fecha na planilha, na OS e na nota fiscal. A coluna Observação da planilha pode ser ocultada.", "Novidades: esta lista com todas as atualizações do site.", "Aba Nota Fiscal: filtro por Processo de pagamento pendente, Pago e Pagamento pendente, e o status do pagamento em cada nota.", "Os cartões de nota fiscal não mostram mais a lista de serviços.", "No quadro da aba OS, cada cartão mostra Data / Prestador de serviço / Local.", "Saíram as caixas de legenda acima da planilha.", "A coluna Observação da planilha fica logo depois de Valor NF.", "Dá para anexar vários arquivos da nota fiscal na mesma OS, escolhendo vários de uma vez ou anexando mais depois.", "A janela de arquivos ficou mais larga e mostra o nome inteiro de cada arquivo.", "Os cartões da aba Nota Fiscal mostram os arquivos anexados, com o nome inteiro e o botão Ver, e dá para anexar dali.", "Saiu o Total geral da aba Nota Fiscal.", "Nº da OS e da NF começam em 000000 e os números digitados entram pela direita (427 vira 000427).", "O Valor da NF vem igual ao Valor da OS; se for diferente, é só digitar o valor da nota.", "A coluna Observação começa oculta (botão Mostrar observações). Linhas com observação mostram um balão no número da linha.", "A linha da planilha fica mais destacada ao passar o mouse ou editar.", "Administradores podem excluir uma OS direto na planilha (botão Excluir na linha, com confirmação).", "Clicar na Discriminação da planilha abre a lista de serviços numa janela para mudar ali mesmo.", "A coluna Observação volta a começar oculta para todos.", "Anexar arquivo não marca mais a NF como recebida: ela fica recebida quando o número da NF é preenchido ou quando alguém marca.", "Planilha com painéis congelados, como no Excel: o cabeçalho fica fixo ao rolar para baixo e as colunas Data da OS e OS ficam fixas ao rolar para o lado.", "Apagar o número da NF (deixando 000000) volta o status para Aguardando a nota fiscal.", "Datas da planilha só com números e ano de 2 dígitos (05/11/26); para digitar, 051126.", "Local, Prestador e Discriminação ficam da largura do nome; a Observação cresce para mostrar o texto todo.", "No celular só o cabeçalho fica congelado.", "Excluir OS e Remover arquivo pedem confirmação com SIM e VOLTAR.", "A OS excluída some da planilha na hora, sem precisar atualizar a página.", "A discriminação escrita nas OS antigas passou a ser o item da Discriminação, e os 13 serviços que vinham marcados por padrão saíram."]], ["2026-11-04", ["Valores mostram o ,00 enquanto você digita, com o ponto do milhar aparecendo na hora.", "A coluna Data da OS passou a ser a primeira da planilha.", "Números de OS e de nota fiscal sempre com 6 dígitos (011 vira 000011).", "Valor unitário com 6 casas depois da vírgula, quantidade com ponto no milhar e valores zerados como 0,00.", "OS em ordem de data, da mais recente para a mais antiga. O mesmo número de OS pode ser usado mais de uma vez."]], ["2026-11-03", ["Filtros na planilha: Nota fiscal, Início do processo, Pagamento, Prestador, Mês da OS e Moeda.", "Planilha com 3 status (Recebimento da nota fiscal, Início do processo e Pagamento) e legenda das cores.", "Recebimento da nota fiscal pode ser marcado com um clique, mesmo antes de lançar a nota.", "Aba OS com quadro de pagamento e cards do topo: Aguardando a nota fiscal, Aguardando o início do processo de pagamento e Pendente de pagamento.", "Saíram o check Ciente e a linha TOTAL. Confirmado virou Processo de pagamento.", "Notas fiscais passam a ser criadas só pela aba Nota Fiscal, com anexo do arquivo (PDF ou foto).", "Datas aceitam o ano com 2 dígitos (26 vira 2026) e a planilha ficou mais compacta.", "Novas fotos de fundo e no menu das abas.", "Site ligado ao banco de dados: login com senha e as mesmas OS em todos os aparelhos.", "Número da OS editável, valor em real ou dólar, valor unitário e perfil Desenvolvedor."]], ["2026-10-30", ["Foto do jato no fundo da página.", "Planilha: Ajustar à tela, maximizar e esconder as abas.", "Checks de confirmação e pagamento na planilha e na OS.", "Quantidade com unidade (unidade, litros ou quilos).", "Aba Equipe para criar contas, aba Monitor e histórico de ações.", "Login com troca de senha no primeiro acesso e vencimento da nota fiscal."]], ["2026-10-29", ["Primeira versão: planilha de OS, nota fiscal e geração de Excel."]]];
 const novVista=()=>{ try{ return localStorage.getItem("cs-novidades")||""; }catch(_){ return ""; } };
 const novChave=()=>NOVIDADES[0][0]+"|"+NOVIDADES[0][1].length;
 function marcarNovidades(){ $("#novoBadge").hidden=novVista()===novChave(); }
@@ -2094,7 +2098,8 @@ function save(it, patch, acao){
   Object.assign(it, patch); render();
   if(!live) return Promise.resolve(true);
   const body={...it}; delete body.id;
-  writing=writing.then(()=>db.collection("solicitacoes").doc(it.id).set(body)).then(()=>true).catch(e=>{
+  const soPag={}; if(ehFinanceiro()) for(const k of ["exec","conf","movidoEm","historico"]) if(k in patch) soPag[k]=patch[k]===undefined?null:patch[k];
+  writing=writing.then(()=>ehFinanceiro()?db.collection("solicitacoes").doc(it.id).update(soPag):db.collection("solicitacoes").doc(it.id).set(body)).then(()=>true).catch(e=>{
     if(e&&e.code==="invalid_argument"){ canWrite=false; notice("Você pode ver as solicitações, mas não tem permissão para alterá-las."); render(); }
     else if(e&&e.code==="quota_exceeded"){ notice("Limite de registros atingido. Exclua solicitações antigas para criar novas."); }
     else notice("Não foi possível salvar agora. Tente de novo em instantes.");
@@ -2153,7 +2158,7 @@ const dlg=$("#dlgNova"); let editOsId=null;
 // clicar no cartão do quadro da aba OS abre este mesmo formulário para editar a OS
 function abrirEdicaoOs(it){
   if(!it) return;
-  if(!canWrite && live){ notice("Você pode ver as solicitações, mas não tem permissão para alterá-las."); return; }
+  if(!canWrite && (live||ehFinanceiro())){ notice("Você pode ver as solicitações, mas não tem permissão para alterá-las."); return; }
   editOsId=it.id; selId=it.id; $("#formNova").reset();
   $("#nTitulo").textContent="Editar OS "+it.numero; $("#nSalvar").textContent="Salvar alterações";
   $("#nNum").value=it.numero||"000000"; $("#nData").value=it.data||""; $("#nAero").value=it.aeroporto||"";
@@ -2164,7 +2169,7 @@ function abrirEdicaoOs(it){
   dlg.showModal();
 }
 $("#btnNova").addEventListener("click",()=>{
-  if(!canWrite && live){ notice("Você não tem permissão para criar solicitações."); return; }
+  if(!canWrite && (live||ehFinanceiro())){ notice("Você não tem permissão para criar solicitações."); return; }
   editOsId=null; $("#nTitulo").textContent="Nova solicitação"; $("#nSalvar").textContent="Criar solicitação";
   $("#formNova").reset(); $("#nData").value=new Date().toISOString().slice(0,10); $("#nNum").value="000000";
   montarMsel($("#nServ"),[],false,"nServAdd");
@@ -2385,16 +2390,20 @@ $("#btnSair").addEventListener("click",()=>{ limparSessao(); usuarioAtual=null; 
 // --- equipe ---
 let equipe=[], unsubEquipe=null;
 const ehDev=()=>usuarioAtual?.papel==="dev";
+// Financeiro: vê tudo, mas só pode mexer no Início do processo e no Pagamento (o servidor confere a mesma regra)
+const ehFinanceiro=()=>usuarioAtual?.papel==="financeiro";
 const ehAdmin=()=>ehDev() || usuarioAtual?.papel==="admin";
 const gestor=u=>u.papel==="admin"||u.papel==="dev";
 function aplicarPapel(){
   document.body.classList.toggle("papel-operador",!ehAdmin());
+  document.body.classList.toggle("papel-financeiro",ehFinanceiro());
+  canWrite=(live?permEscrita:true)&&!ehFinanceiro();
   if(!ehAdmin() && view==="equipe") setView("planilha");
   if(ehAdmin() && live && !unsubEquipe){
     unsubEquipe=db.collection("usuarios").onSnapshot(snap=>{ equipe=snap.docs.map(d=>({email:d.id,...d.data()})); renderEquipe(); },()=>{});
   }
 }
-const PAPEL={dev:"Desenvolvedor",admin:"Administrador",operador:"Operador"};
+const PAPEL={dev:"Desenvolvedor",admin:"Administrador",operador:"Operador",financeiro:"Financeiro"};
 function renderEquipe(){
   if(view!=="equipe") return;
   const lista=[...equipe].sort((a,b)=>(a.nome||a.email).localeCompare(b.nome||b.email,"pt-BR"));
@@ -2406,7 +2415,7 @@ function renderEquipe(){
       <td>${u.trocarSenha?`<span class="pill pend">Aguardando 1º acesso</span>`:`<span class="pill done">Ativo</span>`}</td>
       <td><div class="equipe-acoes" data-u="${esc(u.email)}">
         ${protegido?`<span class="sub">Conta protegida</span>`:`<button type="button" class="open" data-acao="senha">Nova senha provisória</button>`}
-        ${souEu||ultimoAdmin||protegido?"":`<button type="button" class="open" data-acao="papel">${u.papel==="operador"||!u.papel?"Tornar administrador":"Tornar operador"}</button>${ehDev()&&u.papel!=="dev"?`<button type="button" class="open" data-acao="dev">Tornar desenvolvedor</button>`:""}<button type="button" class="open" data-acao="remover">Remover</button>`}
+        ${souEu||ultimoAdmin||protegido?"":`<select class="mini-sel" data-acao-papel aria-label="Perfil de ${esc(u.nome||u.email)}">${["operador","financeiro","admin"].map(p=>`<option value="${p}" ${(u.papel||"operador")===p?"selected":""}>${PAPEL[p]}</option>`).join("")}</select>${ehDev()&&u.papel!=="dev"?`<button type="button" class="open" data-acao="dev">Tornar desenvolvedor</button>`:""}<button type="button" class="open" data-acao="remover">Remover</button>`}
       </div></td></tr>`;}).join("")||`<tr><td colspan="5" class="sub">Ninguém cadastrado ainda.</td></tr>`}</tbody>`;
 }
 // senha provisória: 10 caracteres sorteados com o gerador seguro do navegador, sem letras que se confundem (0/O, 1/l/I)
@@ -2441,6 +2450,12 @@ $("#formMembro").addEventListener("submit",async e=>{
     avisoEquipe(`Conta criada para <b>${esc(nome)}</b>. Passe para a pessoa: e-mail <span class="cred">${esc(email)}</span> e senha provisória <span class="cred">${esc(senha)}</span>. No primeiro acesso ela cria a própria senha.`);
   }catch(e){ erroLogin("#mErro",e.msg||"Não foi possível criar a conta agora. Tente de novo."); }
   finally{ $("#mSalvar").disabled=false; }
+});
+$("#equipeTabela").addEventListener("change",async e=>{
+  const sel=e.target.closest("[data-acao-papel]"); if(!sel) return;
+  const email=sel.closest("[data-u]").dataset.u, u=equipe.find(x=>x.email===email); if(!u) return;
+  try{ await gravarMembro(email,{...u,papel:sel.value}); avisoEquipe(`${esc(u.nome||email)} agora é <b>${PAPEL[sel.value]}</b>.`); }
+  catch(_){ avisoEquipe("Não foi possível concluir agora. Tente de novo."); renderEquipe(); }
 });
 $("#equipeTabela").addEventListener("click",async e=>{
   const b=e.target.closest("[data-acao]"); if(!b) return;
@@ -2511,8 +2526,9 @@ setView(view);
   else if(sess){ try{ const s=await db.collection("usuarios").doc(sess.email).get(); ok=s.exists && !s.data().trocarSenha; if(ok) usuarioAtual={email:sess.email,...s.data()}; }catch(_){} }
   if(ok) mostrarApp(sess.email); else { limparSessao(); mostrarLogin(); }
   const perm=user ? await Promise.resolve(user.can("data.write")).catch(()=>null) : null;
-  canWrite = perm!==false;
-  if(!canWrite) notice("Você pode ver as solicitações, mas não tem permissão para alterá-las.");
+  permEscrita = perm!==false; canWrite = permEscrita && !ehFinanceiro();
+  if(ehFinanceiro()) notice("Seu acesso é de consulta: você pode alterar só o Início do processo e o Pagamento.");
+  else if(!canWrite) notice("Você pode ver as solicitações, mas não tem permissão para alterá-las.");
   items=[]; notas=[]; selId=null; render();
   db.collection("notas").orderBy("criado","desc").onSnapshot(snap=>{
     notas=snap.docs.map(s=>({id:s.id,...structuredClone(s.data())}));

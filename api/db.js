@@ -79,6 +79,10 @@ async function gravarDoc(coll, id, data) {
 // conta sem os dados de senha
 const limpo = u => { if (!u) return u; const { hash, salt, iter, ...resto } = u; return resto; };
 const gestor = u => u?.papel === "admin" || u?.papel === "dev";
+// perfil Financeiro: vê tudo, mas só altera o Início do processo (exec) e o Pagamento (conf) das OS
+const financeiro = u => u?.papel === "financeiro";
+const CAMPOS_FINANCEIRO = new Set(["exec", "conf", "movidoEm", "historico"]);
+const PAPEIS = ["operador", "financeiro", "admin", "dev"];
 
 // Banco novo, sem nenhuma conta: o primeiro acesso usa o e-mail e a senha das variáveis
 // HANGAR_ADMIN_EMAIL e HANGAR_ADMIN_SENHA da Vercel e cria um administrador com senha provisória.
@@ -160,6 +164,7 @@ async function rota(b, auth, ip) {
   // com a senha provisória, a conta só pode trocar a senha
   if (eu.trocarSenha) throw new Erro(403, "Troque a senha provisória antes de continuar.");
 
+  if (financeiro(eu) && (op === "anexar" || op === "excluirAnexo")) throw new Erro(403, "Seu perfil só pode alterar o Início do processo e o Pagamento.");
   if (op === "anexar") {
     const tipo = String(b.tipo || ""), nome = String(b.nome || "arquivo").slice(0, 200);
     if (!TIPOS_ANEXO.has(tipo)) throw new Erro(400, "Envie um PDF ou uma foto (JPG, PNG ou WEBP).");
@@ -210,6 +215,19 @@ async function rota(b, auth, ip) {
     if (!b.data || typeof b.data !== "object" || Array.isArray(b.data)) throw new Erro(400, "Dados inválidos.");
     if (JSON.stringify(b.data).length > DOC_MAX) throw new Erro(413, "Registro grande demais.");
     const atual = await lerDoc(coll, id);
+    if (financeiro(eu)) {
+      // só pode mudar o pagamento de uma OS que já existe, campo a campo
+      const so = "Seu perfil só pode alterar o Início do processo e o Pagamento.";
+      if (coll !== "solicitacoes" || op !== "update" || !atual) throw new Erro(403, so);
+      for (const k of Object.keys(b.data)) if (!CAMPOS_FINANCEIRO.has(k)) throw new Erro(403, so);
+      for (const k of ["exec", "conf"]) {
+        if (!(k in b.data)) continue;
+        const v = b.data[k], antes = atual[k] || null;
+        if (v === null) { if (antes && antes.email !== email) throw new Erro(403, "Só quem marcou ou um administrador pode desmarcar."); }
+        else if (JSON.stringify(v) !== JSON.stringify(antes) && (typeof v !== "object" || v.email !== email)) throw new Erro(403, so);
+      }
+      if ("historico" in b.data && !Array.isArray(b.data.historico)) throw new Erro(400, "Dados inválidos.");
+    }
     let novo = op === "update" ? { ...(atual || {}), ...b.data } : b.data;
     if (ehUsuarios) {
       // a própria senha é trocada pela operação definirSenha; contas só os administradores alteram
@@ -229,7 +247,7 @@ async function rota(b, auth, ip) {
           if (devs.length) throw new Erro(403, "Só um desenvolvedor pode criar outra conta de desenvolvedor.");
         }
         if (id === email && novo.papel !== eu.papel) throw new Erro(403, "Você não pode mudar o próprio perfil.");
-        if (!["operador", "admin", "dev"].includes(novo.papel)) novo.papel = "operador";
+        if (!PAPEIS.includes(novo.papel)) novo.papel = "operador";
       }
       novo.email = id;
     }
