@@ -2,7 +2,7 @@
 
 Página para registrar ordens de serviço em aeroportos.
 
-- **Planilha**: todas as OS em uma tabela editável (data, aeroporto, discriminação, checklist, status, nota fiscal e valor), com busca, filtro por status e total.
+- **Planilha**: todas as OS em uma tabela editável (data, aeroporto, discriminação, checklist, status, nota fiscal e valor), com busca, filtro por ano da OS (pela data da OS), filtro por discriminação (com sugestões das discriminações já usadas), filtro por status e total.
 - **OS**: cada ordem de serviço com data, local, prestador, valor, discriminação e checklist com OK.
 - **Checklist padrão**: Comissaria, Transporte VIP, Reabastecimento, Atendimento VIP, Hangar, Taxa aeroportuária, Locação, Limpeza de QTU, Manutenção, Internet, Suporte técnico, Telefonia e Banco de dados. Itens novos podem ser salvos para as próximas solicitações.
 - **Nova solicitação**: já mostra todos os serviços do checklist para marcar e permite informar a nota fiscal na criação.

@@ -208,6 +208,7 @@ input.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 /* planilha */
 .sheet-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sheet-tools input,.sheet-tools select{width:auto;flex:1 1 200px;max-width:320px}
+.sheet-tools #fAno,.sheet-tools #fStatus{flex:0 1 160px}
 .sheet-tools .count{color:var(--muted);font-size:.82rem;margin-left:auto}
 .sheet-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:var(--shadow)}
 table.sheet{border-collapse:collapse;width:100%;min-width:2050px;font-size:.86rem;font-variant-numeric:tabular-nums}
@@ -438,6 +439,9 @@ body.papel-operador .so-admin{display:none!important}
         <div style="display:flex;flex-direction:column;gap:12px">
           <div class="sheet-tools">
             <input id="fBusca" placeholder="Buscar por OS, local, prestador ou discriminação">
+            <select id="fAno" aria-label="Filtrar por ano da OS" title="Mostrar só as OS do ano escolhido (pela data da OS)"><option value="">Todos os anos</option></select>
+            <input id="fDisc" list="discLista" placeholder="Filtrar por discriminação" aria-label="Filtrar por discriminação" title="Mostrar só as OS cuja discriminação contém este texto">
+            <datalist id="discLista"></datalist>
             <select id="fStatus"><option value="">Todos os status</option><option value="pend">Pendentes</option><option value="done">Concluídas</option></select>
             <span class="count" id="sheetCount"></span>
             <button class="btn" type="button" id="btnFit" aria-pressed="false" title="Diminuir a planilha até caber inteira na largura da tela"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>Ajustar à tela</button>
@@ -692,13 +696,26 @@ const COLS=[
   {h:"",ro:true,w:84,v:it=>`<button type="button" class="open" data-open="${esc(it.id)}">Abrir OS</button>`,html:true}
 ];
 const getF=(it,k)=>k.startsWith("nf.")?(it.nf||{})[k.slice(3)]:it[k];
+const anoOs=it=>/^\d{4}/.test(it.data||"")?it.data.slice(0,4):"";
+function opcoesFiltros(){
+  const sel=$("#fAno"), atual=sel.value;
+  const anos=[...new Set(items.map(anoOs).filter(Boolean))].sort().reverse();
+  if(atual && !anos.includes(atual)) anos.unshift(atual);
+  const html=`<option value="">Todos os anos</option>`+anos.map(a=>`<option value="${a}">OS de ${a}</option>`).join("")+(items.some(it=>!anoOs(it))?`<option value="-">Sem data</option>`:"");
+  if(sel.innerHTML!==html){ sel.innerHTML=html; sel.value=atual; }
+  const discs=[...new Set(items.map(it=>(it.obs||"").split("\n")[0].trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  $("#discLista").innerHTML=discs.map(d=>`<option value="${esc(d)}"></option>`).join("");
+}
 function filtered(){
-  const q=$("#fBusca").value.trim().toLowerCase(), st=$("#fStatus").value;
+  const q=$("#fBusca").value.trim().toLowerCase(), st=$("#fStatus").value, ano=$("#fAno").value, disc=$("#fDisc").value.trim().toLowerCase();
   return items.filter(it=>(!st||(st==="done")===done(it)) &&
+    (!ano||(ano==="-"?!anoOs(it):anoOs(it)===ano)) &&
+    (!disc||(it.obs||"").toLowerCase().includes(disc)) &&
     (!q||[it.numero,it.aeroporto,it.prestador,it.obs].join(" ").toLowerCase().includes(q)));
 }
 function renderSheet(){ renderSheet0(); ajustarPlanilha(); }
 function renderSheet0(){
+  opcoesFiltros();
   const rows=filtered(), dis=canWrite?"":"disabled";
   $("#sheetCount").textContent=`${rows.length} de ${items.length} serviços`;
   $("#sheet").innerHTML=`<thead><tr><th class="rn"></th>${COLS.map(c=>`<th style="width:${c.w}px">${c.h}</th>`).join("")}</tr></thead>
@@ -746,6 +763,8 @@ $("#sheet").addEventListener("focusout",e=>{ if(!$("#sheet").contains(e.relatedT
 $("#sheet").addEventListener("click",e=>{ const b=e.target.closest("[data-open]"); if(b){ selId=b.dataset.open; setView("fichas"); }});
 $("#fBusca").addEventListener("input",renderSheet);
 $("#fStatus").addEventListener("change",renderSheet);
+$("#fAno").addEventListener("change",renderSheet);
+$("#fDisc").addEventListener("input",renderSheet);
 // --- notas fiscais ---
 const hojeISO=()=>{ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
 function vencPill(v){
