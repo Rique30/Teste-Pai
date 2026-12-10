@@ -758,6 +758,8 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
             <label for="fIni">Início do processo<select id="fIni"><option value="">Todos</option><option value="0">Aguardando início</option><option value="1">Processo iniciado</option></select></label>
             <label for="fPag">Pagamento<select id="fPag"><option value="">Todos</option><option value="0">Pendente de pagamento</option><option value="1">Pago</option></select></label>
             <label for="fPrest">Prestador<select id="fPrest"><option value="">Todos</option></select></label>
+            <label for="fAno">Ano da OS<select id="fAno"><option value="">Todos</option></select></label>
+            <label for="fDisc">Discriminação<select id="fDisc"><option value="">Todas</option></select></label>
             <label for="fMes">Mês da OS<select id="fMes"><option value="">Todos</option></select></label>
             <label for="fMoeda">Moeda<select id="fMoeda"><option value="">Todas</option><option value="BRL">Real (R$)</option><option value="USD">Dólar (US$)</option></select></label>
             <button type="button" class="linkbtn" id="fLimpar" hidden>Limpar filtros</button>
@@ -1378,12 +1380,15 @@ const COLS=[
 const valorNf=it=>Number(it.nf?.valor)||(it.nfValorManual?0:Number(it.valorOs)||0);
 const getF=(it,k)=>k==="nf.valor"?valorNf(it):k.startsWith("nf.")?(it.nf||{})[k.slice(3)]:it[k];
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-const FILTROS=["fNf","fIni","fPag","fPrest","fMes","fMoeda"];
+const FILTROS=["fNf","fIni","fPag","fPrest","fAno","fDisc","fMes","fMoeda"];
 // opções de Prestador e Mês vêm das OS cadastradas
 function opcoesFiltros(){
   const encher=(id,vals,rot)=>{ const sel=$(id), v=sel.value; sel.innerHTML=sel.options[0].outerHTML+vals.map(x=>`<option value="${esc(x)}">${esc(rot(x))}</option>`).join(""); sel.value=vals.includes(v)?v:""; };
   encher("#fPrest",[...new Set(items.map(i=>(i.prestador||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR")),x=>x);
-  encher("#fMes",[...new Set(items.map(i=>String(i.data||"").slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)))].sort().reverse(),x=>MESES[+x.slice(5)-1]+" de "+x.slice(0,4));
+  encher("#fAno",[...new Set(items.map(i=>String(i.data||"").slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse(),x=>"OS de "+x);
+  encher("#fDisc",[...new Set([...checkPadrao,...items.flatMap(i=>(i.checklist||[]).map(c=>c.t))].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR")),x=>x);
+  const ano=$("#fAno").value; // com um ano escolhido, o Mês mostra só os meses daquele ano
+  encher("#fMes",[...new Set(items.map(i=>String(i.data||"").slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)&&(!ano||x.startsWith(ano))))].sort().reverse(),x=>MESES[+x.slice(5)-1]+" de "+x.slice(0,4));
 }
 function filtered(){
   const q=$("#fBusca").value.trim().toLowerCase(), f=Object.fromEntries(FILTROS.map(id=>[id,$("#"+id).value]));
@@ -1394,6 +1399,8 @@ function filtered(){
     (!f.fIni || (f.fIni==="1")===!!(it.exec||it.conf)) &&
     (!f.fPag || (f.fPag==="1")===!!it.conf) &&
     (!f.fPrest || (it.prestador||"").trim()===f.fPrest) &&
+    (!f.fAno || String(it.data||"").startsWith(f.fAno)) &&
+    (!f.fDisc || (it.checklist||[]).some(c=>c.t===f.fDisc)) &&
     (!f.fMes || String(it.data||"").startsWith(f.fMes)) &&
     (!f.fMoeda || moedaDe(it)===f.fMoeda) &&
     (!q||[it.numero,it.aeroporto,it.prestador,discrTxt(it),it.obs].join(" ").toLowerCase().includes(q))).sort(porData);
