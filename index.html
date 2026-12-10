@@ -1405,7 +1405,7 @@ const FILTROS=["fNf","fIni","fPag","fPrest","fAno","fDisc","fMes","fMoeda"];
 function opcoesFiltros(){
   const encher=(id,vals,rot)=>{ const sel=$(id), v=sel.value; sel.innerHTML=sel.options[0].outerHTML+vals.map(x=>`<option value="${esc(x)}">${esc(rot(x))}</option>`).join(""); sel.value=vals.includes(v)?v:""; };
   encher("#fPrest",[...new Set(items.map(i=>(i.prestador||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR")),x=>x);
-  encher("#fAno",[...new Set(items.map(i=>String(i.data||"").slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse(),x=>"OS de "+x);
+  encher("#fAno",[...new Set(items.map(i=>String(i.data||"").slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse(),x=>x);
   encher("#fDisc",[...new Set([...checkPadrao,...items.flatMap(i=>(i.checklist||[]).map(c=>c.t))].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR")),x=>x);
   const ano=$("#fAno").value; // com um ano escolhido, o Mês mostra só os meses daquele ano
   encher("#fMes",[...new Set(items.map(i=>String(i.data||"").slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)&&(!ano||x.startsWith(ano))))].sort().reverse(),x=>MESES[+x.slice(5)-1]+" de "+x.slice(0,4));
