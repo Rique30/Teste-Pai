@@ -645,7 +645,27 @@ body.view-planilha .topbar .crumb{display:none}
   .topbar .zoom #zVal{min-width:50px}
 }
 .filtros{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
-@media (min-width:1100px){.filtros{grid-template-columns:minmax(200px,1.7fr) repeat(6,minmax(0,1fr))}}
+/* computador: todos os filtros em uma linha só */
+@media (min-width:1200px){
+  .filtros{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:8px}
+  .filtros>label{flex:1 1 0;min-width:0}
+  .filtros>label.f-busca{flex:1.8 1 0;min-width:170px}
+  .filtros>label{white-space:nowrap;letter-spacing:.03em}
+  .filtros>label[for="fIni"]{flex-grow:1.35}
+  .filtros>label[for="fDisc"]{flex-grow:1.15}
+  .filtros>label>select{width:100%;min-width:0;text-overflow:ellipsis}
+  .filtros .linkbtn{flex:none;white-space:nowrap}
+}
+/* telas de notebook: rótulos mais curtos para tudo caber na mesma linha */
+@media (min-width:1200px) and (max-width:1439px){
+  .filtros{gap:6px;padding-inline:10px}
+  .filtros>label{font-size:.64rem;letter-spacing:.02em}
+  .filtros>label .lg{display:none}
+  .filtros>label[for="fIni"]{flex-grow:1}
+  .filtros>label.f-busca{min-width:140px;flex-grow:1.5}
+  .filtros select{padding-inline:6px;font-size:.82rem}
+  .filtros .linkbtn{font-size:.78rem;padding-inline:2px}
+}
 .filtros .f-busca{position:relative}
 .filtros .f-busca input{width:100%;padding:5px 9px;font:500 .86rem var(--f-body);text-transform:none;letter-spacing:0;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:6px}
 .filtros .f-count{position:absolute;right:2px;top:0;font-weight:500;text-transform:none;letter-spacing:0;font-size:.7rem}
@@ -755,7 +775,7 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
           <div class="filtros" aria-label="Filtros da planilha">
             <label for="fBusca" class="f-busca">Buscar <span class="count f-count" id="sheetCount"></span><input id="fBusca" placeholder="Buscar por OS, local, prestador ou discriminação"></label>
             <label for="fNf">Nota fiscal<select id="fNf"><option value="">Todas</option><option value="0">Aguardando a nota fiscal</option><option value="1">NF recebida</option></select></label>
-            <label for="fIni">Início do processo<select id="fIni"><option value="">Todos</option><option value="0">Aguardando início</option><option value="1">Processo iniciado</option></select></label>
+            <label for="fIni" title="Início do processo de pagamento"><span>Início<span class="lg"> do processo</span></span><select id="fIni"><option value="">Todos</option><option value="0">Aguardando início</option><option value="1">Processo iniciado</option></select></label>
             <label for="fPag">Pagamento<select id="fPag"><option value="">Todos</option><option value="0">Pendente de pagamento</option><option value="1">Pago</option></select></label>
             <label for="fPrest">Prestador<select id="fPrest"><option value="">Todos</option></select></label>
             <label for="fAno">Ano da OS<select id="fAno"><option value="">Todos</option></select></label>
@@ -1385,7 +1405,7 @@ const FILTROS=["fNf","fIni","fPag","fPrest","fAno","fDisc","fMes","fMoeda"];
 function opcoesFiltros(){
   const encher=(id,vals,rot)=>{ const sel=$(id), v=sel.value; sel.innerHTML=sel.options[0].outerHTML+vals.map(x=>`<option value="${esc(x)}">${esc(rot(x))}</option>`).join(""); sel.value=vals.includes(v)?v:""; };
   encher("#fPrest",[...new Set(items.map(i=>(i.prestador||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR")),x=>x);
-  encher("#fAno",[...new Set(items.map(i=>String(i.data||"").slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse(),x=>"OS de "+x);
+  encher("#fAno",[...new Set(items.map(i=>String(i.data||"").slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse(),x=>x);
   encher("#fDisc",[...new Set([...checkPadrao,...items.flatMap(i=>(i.checklist||[]).map(c=>c.t))].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR")),x=>x);
   const ano=$("#fAno").value; // com um ano escolhido, o Mês mostra só os meses daquele ano
   encher("#fMes",[...new Set(items.map(i=>String(i.data||"").slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)&&(!ano||x.startsWith(ano))))].sort().reverse(),x=>MESES[+x.slice(5)-1]+" de "+x.slice(0,4));
