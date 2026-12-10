@@ -774,13 +774,13 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
         <div style="display:flex;flex-direction:column;gap:12px">
           <div class="filtros" aria-label="Filtros da planilha">
             <label for="fBusca" class="f-busca">Buscar <span class="count f-count" id="sheetCount"></span><input id="fBusca" placeholder="Buscar por OS, local, prestador ou discriminação"></label>
+            <label for="fAno">Ano da OS<select id="fAno"><option value="">Todos</option></select></label>
+            <label for="fMes">Mês da OS<select id="fMes"><option value="">Todos</option></select></label>
+            <label for="fDisc">Discriminação<select id="fDisc"><option value="">Todas</option></select></label>
+            <label for="fPrest">Prestador<select id="fPrest"><option value="">Todos</option></select></label>
             <label for="fNf">Nota fiscal<select id="fNf"><option value="">Todas</option><option value="0">Aguardando a nota fiscal</option><option value="1">NF recebida</option></select></label>
             <label for="fIni" title="Início do processo de pagamento"><span>Início<span class="lg"> do processo</span></span><select id="fIni"><option value="">Todos</option><option value="0">Aguardando início</option><option value="1">Processo iniciado</option></select></label>
             <label for="fPag">Pagamento<select id="fPag"><option value="">Todos</option><option value="0">Pendente de pagamento</option><option value="1">Pago</option></select></label>
-            <label for="fPrest">Prestador<select id="fPrest"><option value="">Todos</option></select></label>
-            <label for="fAno">Ano da OS<select id="fAno"><option value="">Todos</option></select></label>
-            <label for="fDisc">Discriminação<select id="fDisc"><option value="">Todas</option></select></label>
-            <label for="fMes">Mês da OS<select id="fMes"><option value="">Todos</option></select></label>
             <label for="fMoeda">Moeda<select id="fMoeda"><option value="">Todas</option><option value="BRL">Real (R$)</option><option value="USD">Dólar (US$)</option></select></label>
             <button type="button" class="linkbtn" id="fLimpar" hidden>Limpar filtros</button>
           </div>
@@ -1400,7 +1400,7 @@ const COLS=[
 const valorNf=it=>Number(it.nf?.valor)||(it.nfValorManual?0:Number(it.valorOs)||0);
 const getF=(it,k)=>k==="nf.valor"?valorNf(it):k.startsWith("nf.")?(it.nf||{})[k.slice(3)]:it[k];
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-const FILTROS=["fNf","fIni","fPag","fPrest","fAno","fDisc","fMes","fMoeda"];
+const FILTROS=["fAno","fMes","fDisc","fPrest","fNf","fIni","fPag","fMoeda"];
 // opções de Prestador e Mês vêm das OS cadastradas
 function opcoesFiltros(){
   const encher=(id,vals,rot)=>{ const sel=$(id), v=sel.value; sel.innerHTML=sel.options[0].outerHTML+vals.map(x=>`<option value="${esc(x)}">${esc(rot(x))}</option>`).join(""); sel.value=vals.includes(v)?v:""; };
