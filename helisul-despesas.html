@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Controle Helisul com despesas</title>
-<meta name="claude:search" content="Prévia de um app de controle de notas fiscais e créditos com menu lateral escuro, barra de topo e cartões. A aba Lançamentos mostra data, NF, bruto, impostos, líquido, crédito e saldo; a aba Despesas, separada, lista as despesas com categoria, total e divisão por categoria. Botões abrem formulários para incluir lançamentos e despesas.">
+<meta name="claude:search" content="Prévia de um app de controle de notas fiscais e créditos com menu lateral escuro, barra de topo e cartões. Duas abas no mesmo formato, Lançamentos e Despesas, cada uma com data, NF, bruto, impostos, líquido, crédito e saldo próprios. Um botão abre o formulário para incluir nota ou crédito na aba aberta.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
@@ -114,7 +114,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surfa
       <button type="button" role="tab" data-v="lanc" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg>Lançamentos</button>
       <button type="button" role="tab" data-v="desp" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Despesas<span class="novo">novo</span></button>
     </div></nav>
-    <div class="foot">Prévia: os lançamentos são os da sua planilha; as despesas são exemplos. Nada fica salvo.</div>
+    <div class="foot">Prévia: os Lançamentos são os da sua planilha; os valores de Despesas são exemplos. Nada fica salvo.</div>
   </aside>
 
   <div class="main">
@@ -124,52 +124,14 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surfa
     </header>
 
     <div class="content">
-      <section id="vLanc">
-        <div style="display:flex;flex-direction:column;gap:18px">
-          <div class="resumo">
-            <div><span>Créditos recebidos</span><strong id="kCr"></strong><em id="kCrN"></em></div>
-            <div><span>Líquido das notas</span><strong id="kLiq"></strong><em id="kLiqN"></em></div>
-            <div><span>Saldo</span><strong id="kSaldo"></strong><em>créditos − líquido</em></div>
-            <div><span>Saldo após despesas</span><strong id="kFinal"></strong><em>saldo − despesas</em></div>
-          </div>
-          <div class="card">
-            <h2>Lançamentos <small id="nLanc"></small></h2>
-            <div class="scroll"><table>
-              <thead><tr><th>#</th><th class="l">Data</th><th class="l">NF</th><th>Bruto</th><th>Impostos (%)</th><th>Líquido</th><th>Crédito</th><th>Saldo</th></tr></thead>
-              <tbody id="tL"></tbody>
-            </table></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="vDesp" hidden>
-        <div style="display:flex;flex-direction:column;gap:18px">
-          <div class="notice">As despesas ficam separadas dos lançamentos: não mexem no saldo das notas. O desconto aparece só no quadro <b>Saldo após despesas</b>.</div>
-          <div class="resumo">
-            <div><span>Total de despesas</span><strong id="dTot" style="color:var(--amber)"></strong><em id="dN"></em></div>
-            <div><span>Maior despesa</span><strong id="dMax"></strong><em id="dMaxT"></em></div>
-            <div><span>Saldo dos lançamentos</span><strong id="dSaldo"></strong><em>vem da aba Lançamentos</em></div>
-            <div><span>Saldo após despesas</span><strong id="dFinal"></strong><em>saldo − despesas</em></div>
-          </div>
-          <div class="card">
-            <h2>Despesas <small id="nDesp"></small></h2>
-            <div class="scroll"><table>
-              <thead><tr><th>#</th><th class="l">Data</th><th class="l">Descrição</th><th class="l">Categoria</th><th>Valor</th><th></th></tr></thead>
-              <tbody id="tD"></tbody>
-            </table></div>
-          </div>
-          <div class="card">
-            <h2>Por categoria</h2>
-            <div class="cats" id="cats"></div>
-          </div>
-        </div>
-      </section>
+      <section id="vLanc"></section>
+      <section id="vDesp" hidden></section>
     </div>
   </div>
 </div>
 
 <dialog id="dL"><form id="fL">
-  <h2>Novo lançamento</h2>
+  <h2 id="dTit">Novo lançamento</h2>
   <label>Tipo<select id="lTipo"><option value="nf">Nota fiscal</option><option value="cr">Crédito</option></select></label>
   <label>Data<input id="lData" type="date" required></label>
   <label id="wNF">NF<input id="lNF" inputmode="numeric"></label>
@@ -178,85 +140,74 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surfa
   <div class="row"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary">Salvar</button></div>
 </form></dialog>
 
-<dialog id="dD"><form id="fD">
-  <h2>Nova despesa</h2>
-  <label>Data<input id="dData" type="date" required></label>
-  <label>Descrição<input id="dDesc" required></label>
-  <label>Categoria<select id="dCat"><option>Combustível</option><option>Taxa aeroportuária</option><option>Hangar</option><option>Manutenção</option><option>Alimentação</option><option>Hospedagem</option><option>Outros</option></select></label>
-  <label>Valor<input id="dVal" inputmode="decimal" required placeholder="0,00"></label>
-  <div class="row"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary">Salvar</button></div>
-</form></dialog>
 
 <script>
 {
 const I=5.65008393;
-const L=[
+const mk=a=>a.map(([d,nf,b,imp,cr])=>({d,nf,b,imp,cr:cr||0}));
+const B={
+ lanc:{nome:'Lançamentos',L:mk([
  ['2025-08-21',null,0,0,17920],['2025-08-25','007970',2459.43,I],['2025-08-26','007974',1792,I],
  ['2025-10-17','008309',1792,I],['2025-10-20','008321',1792,I],['2025-11-12','008467',1792,I],
  ['2025-12-22','008746',1792,I],['2025-12-26','008768',1792,I],['2026-02-10','000175',7016.40,3.72441708],
  ['2026-02-10',null,0,0,6719.29],['2026-02-27',null,0,0,17920],['2026-03-06','000323',1792,I],
  ['2026-04-30','000630',1971.20,I],['2026-05-06','000651',2391.20,I],['2026-05-14','000699',1971.20,I],
  ['2026-09-17','001390',1971.20,I],['2026-09-19','001396',1971.20,I],['2026-10-28','001634',2621.20,I],
- ['2026-11-13','001709',1971.20,I]
-].map(([d,nf,b,imp,cr])=>({d,nf,b,imp,cr:cr||0}));
-const D=[
- {d:'2025-09-02',t:'Abastecimento QAV',c:'Combustível',v:1250},
- {d:'2025-11-18',t:'Taxa de pouso Congonhas',c:'Taxa aeroportuária',v:186.40},
- {d:'2026-03-12',t:'Pernoite no hangar',c:'Hangar',v:420},
- {d:'2026-06-03',t:'Troca de filtro',c:'Manutenção',v:890},
- {d:'2026-10-30',t:'Hotel da tripulação',c:'Hospedagem',v:612.50}
-];
+ ['2026-11-13','001709',1971.20,I]])},
+ desp:{nome:'Despesas',ex:true,L:mk([
+ ['2026-01-15',null,0,0,8000],['2026-01-28','002114',1250,I],['2026-03-09','002290',890,I],
+ ['2026-05-20','002561',1480,I],['2026-07-02',null,0,0,4000],['2026-08-14','002877',2130,I],
+ ['2026-10-30','003012',1612.50,I]])}
+};
 const $=id=>document.getElementById(id);
 const f=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=s=>{const[y,m,d]=s.split('-');return `${d}/${m}/${y.slice(2)}`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const liq=r=>r.b*(1-r.imp/100);
 const num=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0;
-const sortD=a=>a.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
 const pl=(n,s,p)=>`${n} ${n===1?s:p}`;
 let view='lanc';
 
-function draw(){
-  sortD(L);sortD(D);
+function render(k){
+  const bk=B[k],L=bk.L.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
   let s=0,tb=0,tl=0,tc=0,nc=0,nn=0;
   const rows=L.map((r,i)=>{const l=r.b?liq(r):0;s+=r.cr-l;tb+=r.b;tl+=l;tc+=r.cr;r.cr?nc++:nn++;
-    return `<tr><td>${i+1}</td><td class="l">${fd(r.d)}</td><td class="l">${r.nf?`<span class="mono">${esc(r.nf)}</span>`:'<span class="chip cr">Crédito</span>'}</td><td>${r.b?f(r.b):''}</td><td class="mono">${r.b?String(r.imp).replace('.',','):''}</td><td>${r.b?f(l):''}</td><td>${r.cr?f(r.cr):''}</td><td class="s${s<0?' neg':''}">${f(s)}</td></tr>`}).reverse();
-  $('tL').innerHTML=`<tr class="tot"><td></td><td class="l">Total</td><td></td><td>${f(tb)}</td><td></td><td>${f(tl)}</td><td>${f(tc)}</td><td>${f(s)}</td></tr>`+rows.join('');
-  const td=D.reduce((a,r)=>a+r.v,0),fin=s-td;
-  $('tD').innerHTML=`<tr class="tot"><td></td><td class="l">Total</td><td></td><td></td><td>${f(td)}</td><td></td></tr>`+
-    D.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${fd(r.d)}</td><td class="l">${esc(r.t)}</td><td class="l"><span class="chip">${esc(r.c)}</span></td><td>${f(r.v)}</td><td><button class="x" data-del="${i}" aria-label="Excluir despesa">×</button></td></tr>`).reverse().join('');
-  $('kCr').textContent=f(tc);$('kCrN').textContent=pl(nc,'crédito','créditos');
-  $('kLiq').textContent=f(tl);$('kLiqN').textContent=pl(nn,'nota fiscal','notas fiscais');
-  for(const id of ['kSaldo','dSaldo']){$(id).textContent=f(s);$(id).style.color=s<0?'var(--red)':''}
-  for(const id of ['kFinal','dFinal']){$(id).textContent=f(fin);$(id).style.color=fin<0?'var(--red)':'var(--accent)'}
-  $('nLanc').textContent=pl(L.length,'lançamento','lançamentos');
-  $('dTot').textContent=f(td);$('dN').textContent=pl(D.length,'despesa','despesas');$('nDesp').textContent=pl(D.length,'despesa','despesas');
-  const mx=D.reduce((a,r)=>!a||r.v>a.v?r:a,null);$('dMax').textContent=mx?f(mx.v):'—';$('dMaxT').textContent=mx?mx.t:'';
-  const by={};D.forEach(r=>by[r.c]=(by[r.c]||0)+r.v);
-  const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]),top=cs[0]?cs[0][1]:1;
-  $('cats').innerHTML=cs.map(([c,v])=>`<div class="cat"><span>${esc(c)}</span><div class="bar"><i style="width:${v/top*100}%"></i></div><b>${f(v)}</b></div>`).join('')||'<p class="crumb">Nenhuma despesa.</p>';
+    return `<tr><td>${i+1}</td><td class="l">${fd(r.d)}</td><td class="l">${r.nf?`<span class="mono">${esc(r.nf)}</span>`:'<span class="chip cr">Crédito</span>'}</td><td>${r.b?f(r.b):''}</td><td class="mono">${r.b?String(r.imp).replace('.',','):''}</td><td>${r.b?f(l):''}</td><td>${r.cr?f(r.cr):''}</td><td class="s${s<0?' neg':''}">${f(s)}</td><td><button class="x" data-del="${i}" aria-label="Excluir lançamento">×</button></td></tr>`}).reverse();
+  $(k==='lanc'?'vLanc':'vDesp').innerHTML=`<div style="display:flex;flex-direction:column;gap:18px">
+   ${bk.ex?'<div class="notice">Setor separado: tem os próprios lançamentos, créditos e saldo, sem misturar com os Lançamentos. Os valores abaixo são exemplos.</div>':''}
+   <div class="resumo">
+    <div><span>Créditos recebidos</span><strong>${f(tc)}</strong><em>${pl(nc,'crédito','créditos')}</em></div>
+    <div><span>Bruto das notas</span><strong>${f(tb)}</strong><em>${pl(nn,'nota fiscal','notas fiscais')}</em></div>
+    <div><span>Líquido das notas</span><strong>${f(tl)}</strong><em>bruto − impostos</em></div>
+    <div><span>Saldo</span><strong style="color:${s<0?'var(--red)':'var(--accent)'}">${f(s)}</strong><em>créditos − líquido</em></div>
+   </div>
+   <div class="card"><h2>${bk.nome} <small>${pl(L.length,'lançamento','lançamentos')}</small></h2>
+    <div class="scroll"><table>
+     <thead><tr><th>#</th><th class="l">Data</th><th class="l">NF</th><th>Bruto</th><th>Impostos (%)</th><th>Líquido</th><th>Crédito</th><th>Saldo</th><th></th></tr></thead>
+     <tbody data-k="${k}"><tr class="tot"><td></td><td class="l">Total</td><td></td><td>${f(tb)}</td><td></td><td>${f(tl)}</td><td>${f(tc)}</td><td>${f(s)}</td><td></td></tr>${rows.join('')}</tbody>
+    </table></div></div></div>`;
 }
+function draw(){render('lanc');render('desp')}
 function show(v){
   view=v;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   $('vLanc').hidden=v!=='lanc';$('vDesp').hidden=v!=='desp';
   $('crumb').textContent='Controle Helisul';
-  $('titulo').textContent=v==='lanc'?'Lançamentos':'Despesas';
-  $('bNovo').textContent=v==='lanc'?'+ Novo lançamento':'+ Nova despesa';
+  $('titulo').textContent=B[v].nome;
+  $('bNovo').textContent='+ Novo lançamento';
+  $('dTit').textContent='Novo lançamento — '+B[v].nome;
 }
 const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
 const tipo=()=>{const nf=$('lTipo').value==='nf';$('wNF').hidden=!nf;$('wImp').hidden=!nf;$('lValLbl').textContent=nf?'Bruto':'Crédito'};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('lTipo').onchange=tipo;
-$('bNovo').onclick=()=>{if(view==='lanc'){$('fL').reset();$('lData').value=today();tipo();$('dL').showModal()}else{$('fD').reset();$('dData').value=today();$('dD').showModal()}};
+$('bNovo').onclick=()=>{$('fL').reset();$('lData').value=today();tipo();$('dL').showModal()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('fL').onsubmit=e=>{e.preventDefault();const v=num($('lVal').value);if(!v)return;
+$('fL').onsubmit=e=>{e.preventDefault();const v=num($('lVal').value);if(!v)return;const L=B[view].L;
   if($('lTipo').value==='nf')L.push({d:$('lData').value,nf:$('lNF').value.trim(),b:v,imp:num($('lImp').value),cr:0});
   else L.push({d:$('lData').value,nf:null,b:0,imp:0,cr:v});
   $('dL').close();draw()};
-$('fD').onsubmit=e=>{e.preventDefault();const v=num($('dVal').value);if(!v)return;
-  D.push({d:$('dData').value,t:$('dDesc').value.trim(),c:$('dCat').value,v});$('dD').close();draw()};
-$('tD').onclick=e=>{const b=e.target.closest('[data-del]');if(b){D.splice(+b.dataset.del,1);draw()}};
+document.querySelector('.content').onclick=e=>{const b=e.target.closest('[data-del]');if(b){B[b.closest('tbody').dataset.k].L.splice(+b.dataset.del,1);draw()}};
 draw();show(location.hash==='#despesas'?'desp':'lanc');
 }
 </script>
