@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle Helisul com despesas</title>
+<meta name="claude:search" content="Prévia de uma planilha de controle de notas fiscais e créditos com uma tabela de despesas separada. Mostra lançamentos com data, NF, bruto, impostos, líquido, crédito e saldo, e abaixo uma lista própria de despesas com total. Botões abrem um formulário para incluir lançamentos e despesas.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161b);--ink:light-dark(#111,#e9ecf2);--mut:light-dark(#555,#a4abb8);--hd:light-dark(#dde9f5,#1f2d3d);--line:light-dark(#1a1aa8,#6a7cff);--soft:light-dark(#eef1f5,#23262d);--red:light-dark(#d40000,#ff6b6b);--blue:light-dark(#1a1aa8,#8fa0ff);--exp:light-dark(#fbeee6,#3a2a22);--expl:light-dark(#b5541c,#ef9a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Arial,Helvetica,sans-serif;overflow-x:clip;padding:24px 16px 48px}
+main{max-width:920px;margin:0 auto;display:grid;gap:28px}
+.note{font-size:13px;color:var(--mut);margin:0}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.sum div{border:2px solid var(--line);padding:10px 14px}
+.sum span{display:block;font-size:13px;color:var(--mut)}
+.sum b{font-size:22px}
+.box{border:2px solid var(--line)}
+.box.exp{border-color:var(--expl)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--hd);padding:14px 20px}
+.exp .top{background:var(--exp)}
+h1,h2{margin:0;font-size:20px}
+button{font:inherit;font-weight:700;font-size:17px;background:transparent;color:var(--ink);border:2px solid var(--line);padding:10px 26px;cursor:pointer;min-height:44px}
+.exp button{border-color:var(--expl)}
+button:hover{background:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--hd);font-weight:700;padding:4px 10px 10px;text-align:right;white-space:nowrap}
+.exp th{background:var(--exp)}
+td{padding:9px 10px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:20px;width:50px}
+.c{text-align:center}.l{text-align:left}
+tr.tot td{font-weight:700}
+td.s{font-weight:700}td.neg{color:var(--red)}
+tbody tr:hover td{background:var(--soft)}
+.cat{display:inline-block;font-size:13px;padding:2px 8px;background:var(--exp);color:var(--expl);font-weight:700}
+.x{border:0;padding:0 6px;min-height:auto;font-size:18px;color:var(--mut)}
+dialog{border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:#0006}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:700}
+input,select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);min-height:44px}
+.row{display:flex;gap:10px;justify-content:flex-end}
+.row button{font-size:15px;padding:8px 18px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}th:first-child,td:first-child{padding-left:10px}.top{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<p class="note">Prévia — os lançamentos são os da sua planilha; as despesas são exemplos. Nada aqui fica salvo.</p>
+
+<div class="sum">
+  <div><span>Saldo dos lançamentos</span><b id="sSaldo"></b></div>
+  <div><span>Total de despesas</span><b id="sDesp" style="color:var(--expl)"></b></div>
+  <div><span>Saldo após despesas</span><b id="sFinal"></b></div>
+</div>
+
+<section class="box">
+  <div class="top"><h1>Controle Helisul</h1><button id="bLanc">Novo lançamento</button></div>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th class="c">Data</th><th class="c">NF</th><th>Bruto</th><th>impostos</th><th>Líquido</th><th>Crédito</th><th>Saldo</th></tr></thead>
+    <tbody id="tL"></tbody>
+  </table></div>
+</section>
+
+<section class="box exp">
+  <div class="top"><h2>Despesas</h2><button id="bDesp">Nova despesa</button></div>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th class="c">Data</th><th class="l">Descrição</th><th class="l">Categoria</th><th>Valor</th><th></th></tr></thead>
+    <tbody id="tD"></tbody>
+  </table></div>
+</section>
+</main>
+
+<dialog id="dL"><form id="fL">
+  <h2>Novo lançamento</h2>
+  <label>Tipo<select id="lTipo"><option value="nf">Nota fiscal</option><option value="cr">Crédito</option></select></label>
+  <label>Data<input id="lData" type="date" required></label>
+  <label id="wNF">NF<input id="lNF" inputmode="numeric"></label>
+  <label id="wImp">Impostos (%)<input id="lImp" inputmode="decimal" value="5,65008393"></label>
+  <label><span id="lValLbl">Bruto</span><input id="lVal" inputmode="decimal" required placeholder="0,00"></label>
+  <div class="row"><button type="button" data-close>Cancelar</button><button>Salvar</button></div>
+</form></dialog>
+
+<dialog id="dD"><form id="fD">
+  <h2>Nova despesa</h2>
+  <label>Data<input id="dData" type="date" required></label>
+  <label>Descrição<input id="dDesc" required></label>
+  <label>Categoria<select id="dCat"><option>Combustível</option><option>Taxa aeroportuária</option><option>Hangar</option><option>Manutenção</option><option>Alimentação</option><option>Hospedagem</option><option>Outros</option></select></label>
+  <label>Valor<input id="dVal" inputmode="decimal" required placeholder="0,00"></label>
+  <div class="row"><button type="button" data-close>Cancelar</button><button>Salvar</button></div>
+</form></dialog>
+
+<script>
+{
+const I=5.65008393;
+const L=[
+ ['2025-08-21',null,0,0,17920],
+ ['2025-08-25','007970',2459.43,I],
+ ['2025-08-26','007974',1792,I],
+ ['2025-10-17','008309',1792,I],
+ ['2025-10-20','008321',1792,I],
+ ['2025-11-12','008467',1792,I],
+ ['2025-12-22','008746',1792,I],
+ ['2025-12-26','008768',1792,I],
+ ['2026-02-10','000175',7016.40,3.72441708],
+ ['2026-02-10',null,0,0,6719.29],
+ ['2026-02-27',null,0,0,17920],
+ ['2026-03-06','000323',1792,I],
+ ['2026-04-30','000630',1971.20,I],
+ ['2026-05-06','000651',2391.20,I],
+ ['2026-05-14','000699',1971.20,I],
+ ['2026-09-17','001390',1971.20,I],
+ ['2026-09-19','001396',1971.20,I],
+ ['2026-10-28','001634',2621.20,I],
+ ['2026-11-13','001709',1971.20,I]
+].map(([d,nf,b,imp,cr])=>({d,nf,b,imp,cr:cr||0}));
+const D=[
+ {d:'2025-09-02',t:'Abastecimento QAV',c:'Combustível',v:1250},
+ {d:'2025-11-18',t:'Taxa de pouso Congonhas',c:'Taxa aeroportuária',v:186.40},
+ {d:'2026-03-12',t:'Pernoite no hangar',c:'Hangar',v:420},
+ {d:'2026-06-03',t:'Troca de filtro',c:'Manutenção',v:890},
+ {d:'2026-10-30',t:'Hotel da tripulação',c:'Hospedagem',v:612.50}
+];
+const $=id=>document.getElementById(id);
+const f=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fd=s=>{const[y,m,d]=s.split('-');return `${d}/${m}/${y.slice(2)}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const liq=r=>r.b*(1-r.imp/100);
+const num=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0;
+const sortD=a=>a.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+
+function draw(){
+  sortD(L);sortD(D);
+  let s=0,tb=0,tl=0,tc=0;
+  const rows=L.map((r,i)=>{const l=r.b?liq(r):0;s+=r.cr-l;tb+=r.b;tl+=l;tc+=r.cr;
+    return `<tr><td${i?'':' style="color:var(--blue)"'}>${i+1}</td><td class="c">${fd(r.d)}</td><td class="c">${esc(r.nf||'')}</td><td>${r.b?f(r.b):''}</td><td>${r.b?String(r.imp).replace('.',','):''}</td><td>${r.b?f(l):''}</td><td>${r.cr?f(r.cr):''}</td><td class="s${s<0?' neg':''}">${f(s)}</td></tr>`}).reverse();
+  $('tL').innerHTML=`<tr class="tot"><td></td><td></td><td></td><td>${f(tb)}</td><td></td><td>${f(tl)}</td><td>${f(tc)}</td><td>${f(s)}</td></tr>`+rows.join('');
+  const td=D.reduce((a,r)=>a+r.v,0);
+  $('tD').innerHTML=`<tr class="tot"><td></td><td></td><td></td><td></td><td>${f(td)}</td><td></td></tr>`+
+    D.map((r,i)=>`<tr><td>${i+1}</td><td class="c">${fd(r.d)}</td><td class="l">${esc(r.t)}</td><td class="l"><span class="cat">${esc(r.c)}</span></td><td>${f(r.v)}</td><td><button class="x" data-del="${i}" aria-label="Excluir despesa">×</button></td></tr>`).reverse().join('')||'';
+  $('sSaldo').textContent=f(s);
+  $('sDesp').textContent=f(td);
+  const fin=s-td;$('sFinal').textContent=f(fin);$('sFinal').style.color=fin<0?'var(--red)':'';
+}
+
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const tipo=()=>{const nf=$('lTipo').value==='nf';$('wNF').hidden=!nf;$('wImp').hidden=!nf;$('lValLbl').textContent=nf?'Bruto':'Crédito'};
+$('lTipo').onchange=tipo;
+$('bLanc').onclick=()=>{$('fL').reset();$('lData').value=today();tipo();$('dL').showModal()};
+$('bDesp').onclick=()=>{$('fD').reset();$('dData').value=today();$('dD').showModal()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('fL').onsubmit=e=>{e.preventDefault();const v=num($('lVal').value);if(!v)return;
+  if($('lTipo').value==='nf')L.push({d:$('lData').value,nf:$('lNF').value.trim(),b:v,imp:num($('lImp').value),cr:0});
+  else L.push({d:$('lData').value,nf:null,b:0,imp:0,cr:v});
+  $('dL').close();draw()};
+$('fD').onsubmit=e=>{e.preventDefault();const v=num($('dVal').value);if(!v)return;
+  D.push({d:$('dData').value,t:$('dDesc').value.trim(),c:$('dCat').value,v});$('dD').close();draw()};
+$('tD').onclick=e=>{const b=e.target.closest('[data-del]');if(b){D.splice(+b.dataset.del,1);draw()}};
+draw();
+}
+</script>
+</body>
+</html>
