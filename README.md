@@ -10,7 +10,7 @@ Página para registrar ordens de serviço em aeroportos.
 - **Contas**: perfis Operador, Administrador e Desenvolvedor. O desenvolvedor tem tudo do administrador e a conta fica protegida: só outro desenvolvedor a altera ou remove. Enquanto não houver nenhum desenvolvedor, um administrador pode criar o primeiro na aba Equipe.
 - **Nova solicitação**: já mostra todos os serviços do checklist para marcar e permite informar a nota fiscal na criação.
 - **Nota Fiscal**: aba com todas as notas, com os serviços solicitados, resumo de emitidas/sem nota e total, busca e filtro. O botão **+ Nova nota fiscal** emite notas avulsas, sem vínculo com uma OS, que podem ser editadas e excluídas.
-- **Gerar Excel**: exporta um `.xlsx` com as abas *Serviços*, *Checklist* e *Notas fiscais* (usa [SheetJS](https://sheetjs.com/)).
+- **Gerar Excel**: exporta um `.xlsx` com as abas *Serviços*, *Discriminação*, *Notas fiscais* e *Despesas* (usa [SheetJS](https://sheetjs.com/)). A aba *Despesas* sai como a planilha Helisul, com fórmulas no Líquido, no Saldo e no TOTAL.
 
 ## Banco de dados do site (Vercel + Neon)
 
