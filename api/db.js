@@ -6,12 +6,13 @@
 // derruba as sessões abertas daquela conta.
 import { neon } from "@neondatabase/serverless";
 import crypto from "node:crypto";
+import { avisar, linhaDaOs, dataStarlink } from "../lib/sync.js";
 
 const URL_DB = process.env.HANGAR_DB_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
-const sql = URL_DB ? neon(URL_DB) : null;
+export const sql = URL_DB ? neon(URL_DB) : null;
 const SEGREDO = process.env.SESSION_SECRET || crypto.createHash("sha256").update("hangar-os:" + URL_DB).digest();
 const SESSAO_HORAS = 12;
-const COLECOES = new Set(["solicitacoes", "notas", "config", "usuarios"]);
+const COLECOES = new Set(["solicitacoes", "notas", "despesas", "config", "usuarios"]);
 // campos de senha e sessão: só o servidor grava; o que vier da página é ignorado
 const CAMPOS_SENHA = ["salt", "iter", "hash", "trocarSenha", "senhaTrocadaEm", "sessaoVer"];
 const ITER = 600000; // PBKDF2-SHA256, como recomenda a OWASP
@@ -25,7 +26,7 @@ let pronto = null;
 // (Postgres responde 23505 ou 42P07): nesse caso a tabela já existe e está tudo certo.
 const criar = async q => { try { await q(); } catch (e) { if (e?.code !== "23505" && e?.code !== "42P07") throw e; } };
 // se a preparação falhar por outro motivo, tenta de novo na próxima requisição em vez de guardar o erro
-const iniciar = () => (pronto ??= (async () => {
+export const iniciar = () => (pronto ??= (async () => {
   await criar(() => sql`create table if not exists docs (
     coll text not null, id text not null, data jsonb not null,
     atualizado timestamptz not null default now(), primary key (coll, id))`);
@@ -68,14 +69,29 @@ function novaSenha(senha) {
 const SALT_FALSO = crypto.randomBytes(16).toString("base64");
 const iguais = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
-async function lerDoc(coll, id) {
+export async function lerDoc(coll, id) {
   const r = await sql`select data from docs where coll = ${coll} and id = ${id}`;
   return r[0]?.data ?? null;
 }
-async function gravarDoc(coll, id, data) {
+export async function gravarDoc(coll, id, data) {
   await sql`insert into docs (coll, id, data) values (${coll}, ${id}, ${JSON.stringify(data)}::jsonb)
     on conflict (coll, id) do update set data = excluded.data, atualizado = now()`;
 }
+// --- ligação com o Controle Starlink: cada OS em reais é uma linha "Extra" de um Relatório de Despesa de lá ---
+// o que o Starlink precisa saber de uma OS; null quando ela não vai para lá (em dólar ou sem valor)
+export function resumoOs(os) {
+  if (!os || os.moeda === "USD" || !(Number(os.valorOs) > 0)) return null;
+  const serv = (os.checklist || []).map(c => String(c?.t || "").trim()).filter(Boolean).join(", ") || String(os.obs || "").trim() || "OS " + (os.numero || "");
+  const local = String(os.aeroporto || "").trim();
+  return { d: (serv + (local ? " " + local : "")).toUpperCase().slice(0, 200), dt: dataStarlink(os.data), e: Math.round(Number(os.valorOs) * 100) / 100 };
+}
+// OS gravada ou excluída pela página: se mudou o que o Starlink mostra, avisa (as mudanças que vêm do Starlink não passam aqui)
+async function avisarStarlink(id, antes, depois) {
+  const a = resumoOs(antes), d = resumoOs(depois);
+  if (JSON.stringify(a) === JSON.stringify(d)) return;
+  await avisar([d ? { acao: "salvar", linha: linhaDaOs(id), os: id, ...d } : { acao: "apagar", linha: linhaDaOs(id), os: id }]);
+}
+
 // conta sem os dados de senha
 const limpo = u => { if (!u) return u; const { hash, salt, iter, ...resto } = u; return resto; };
 const gestor = u => u?.papel === "admin" || u?.papel === "dev";
@@ -252,6 +268,7 @@ async function rota(b, auth, ip) {
       novo.email = id;
     }
     await gravarDoc(coll, id, novo);
+    if (coll === "solicitacoes") await avisarStarlink(id, atual, novo);
     return { ok: true };
   }
 
@@ -262,7 +279,9 @@ async function rota(b, auth, ip) {
       const alvo = await lerDoc(coll, id);
       if (alvo?.papel === "dev" && eu.papel !== "dev") throw new Erro(403, "Só um desenvolvedor pode remover uma conta de desenvolvedor.");
     }
+    const antes = coll === "solicitacoes" ? await lerDoc(coll, id) : null;
     await sql`delete from docs where coll = ${coll} and id = ${id}`;
+    if (antes) await avisarStarlink(id, antes, null);
     return { ok: true };
   }
 
