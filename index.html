@@ -2547,7 +2547,10 @@ function gerarPlanilha(){
   const r3=XLSX.utils.decode_range(ws3["!ref"]);
   for(let r=1;r<=r3.e.r;r++){ const c=ws3[XLSX.utils.encode_cell({r,c:8})]; if(c) c.z='"R$" #,##0.00'; }
   XLSX.utils.book_append_sheet(wb,ws3,"Notas fiscais");
-  XLSX.utils.book_append_sheet(wb,planilhaDespesas(),rot("titulo").replace(/[\\\/?*:\[\]]/g,"-").slice(0,31)||"Hangar Helisul");
+  // nome da aba do Excel: sem os caracteres que o Excel recusa e sem repetir o nome de outra aba
+  let nomeAba=rot("titulo").replace(/[\\\/?*:\[\]]/g,"-").replace(/^'+|'+$/g,"").trim().slice(0,31)||"Hangar Helisul";
+  if(wb.SheetNames.some(n=>n.toLowerCase()===nomeAba.toLowerCase())) nomeAba=(nomeAba.slice(0,24)+" (Hangar)");
+  XLSX.utils.book_append_sheet(wb,planilhaDespesas(),nomeAba);
   return XLSX.write(wb,{bookType:"xlsx",type:"array"});
 }
 // aba Despesas do Excel: como a planilha Helisul, da mais antiga para a mais nova, com fórmulas no Líquido, no Saldo e no Total
