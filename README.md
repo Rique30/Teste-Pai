@@ -18,23 +18,6 @@ No site da Vercel, a página usa a API `api/db.js`, que guarda tudo no Postgres 
 
 A API lê a conexão da variável `DATABASE_URL` (criada pela integração Neon da Vercel), `POSTGRES_URL` ou `HANGAR_DB_URL`. Sem ela, o site mostra o aviso de que o banco não está ligado.
 
-## Ligação com o Controle Starlink
-
-Cada OS em reais é também uma linha **Extra** de um Relatório de Despesa do Controle Starlink, e vice-versa, de forma automática:
-
-- OS criada, alterada (data, serviços, local ou valor) ou excluída aqui → a linha Extra é criada, atualizada ou excluída lá, no último relatório aberto.
-- Linha Extra de relatório aberto criada, alterada ou excluída lá → a OS é criada (com a observação "Veio do Controle Starlink"), atualizada ou excluída aqui.
-- Mudar só o pagamento, a NF ou a observação não manda nada. OS em dólar ficam de fora. Relatórios fechados lá não mudam.
-
-Como funciona: depois de gravar, o servidor avisa o outro app em `/api/sync` (`api/sync.js` e `lib/sync.js`). Os avisos são assinados com uma senha que só os dois servidores conhecem e valem 5 minutos. O que chega por aviso não é avisado de volta.
-
-Para ligar, na Vercel (Settings → Environment Variables) dos **dois** projetos:
-
-- `SYNC_SEGREDO`: a mesma senha longa e aleatória nos dois.
-- `SYNC_URL`: o endereço do **outro** app (aqui, o do Controle Starlink).
-
-Sem essas variáveis, cada app continua funcionando sozinho, como antes. A ligação vale só no site da Vercel, não na prévia do claude.ai.
-
 ## Segurança
 
 - **Senhas**: só o servidor transforma a senha em hash (PBKDF2-SHA256 com 600.000 iterações). Senhas antigas, mais fracas, são reforçadas no próximo login.

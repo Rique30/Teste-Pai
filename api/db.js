@@ -6,7 +6,6 @@
 // derruba as sessões abertas daquela conta.
 import { neon } from "@neondatabase/serverless";
 import crypto from "node:crypto";
-import { avisar, linhaDaOs, dataStarlink } from "../lib/sync.js";
 
 const URL_DB = process.env.HANGAR_DB_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 export const sql = URL_DB ? neon(URL_DB) : null;
@@ -76,20 +75,6 @@ export async function lerDoc(coll, id) {
 export async function gravarDoc(coll, id, data) {
   await sql`insert into docs (coll, id, data) values (${coll}, ${id}, ${JSON.stringify(data)}::jsonb)
     on conflict (coll, id) do update set data = excluded.data, atualizado = now()`;
-}
-// --- ligação com o Controle Starlink: cada OS em reais é uma linha "Extra" de um Relatório de Despesa de lá ---
-// o que o Starlink precisa saber de uma OS; null quando ela não vai para lá (em dólar ou sem valor)
-export function resumoOs(os) {
-  if (!os || os.moeda === "USD" || !(Number(os.valorOs) > 0)) return null;
-  const serv = (os.checklist || []).map(c => String(c?.t || "").trim()).filter(Boolean).join(", ") || String(os.obs || "").trim() || "OS " + (os.numero || "");
-  const local = String(os.aeroporto || "").trim();
-  return { d: (serv + (local ? " " + local : "")).toUpperCase().slice(0, 200), dt: dataStarlink(os.data), e: Math.round(Number(os.valorOs) * 100) / 100 };
-}
-// OS gravada ou excluída pela página: se mudou o que o Starlink mostra, avisa (as mudanças que vêm do Starlink não passam aqui)
-async function avisarStarlink(id, antes, depois) {
-  const a = resumoOs(antes), d = resumoOs(depois);
-  if (JSON.stringify(a) === JSON.stringify(d)) return;
-  await avisar([d ? { acao: "salvar", linha: linhaDaOs(id), os: id, ...d } : { acao: "apagar", linha: linhaDaOs(id), os: id }]);
 }
 
 // conta sem os dados de senha
@@ -268,7 +253,6 @@ async function rota(b, auth, ip) {
       novo.email = id;
     }
     await gravarDoc(coll, id, novo);
-    if (coll === "solicitacoes") await avisarStarlink(id, atual, novo);
     return { ok: true };
   }
 
@@ -279,9 +263,7 @@ async function rota(b, auth, ip) {
       const alvo = await lerDoc(coll, id);
       if (alvo?.papel === "dev" && eu.papel !== "dev") throw new Erro(403, "Só um desenvolvedor pode remover uma conta de desenvolvedor.");
     }
-    const antes = coll === "solicitacoes" ? await lerDoc(coll, id) : null;
     await sql`delete from docs where coll = ${coll} and id = ${id}`;
-    if (antes) await avisarStarlink(id, antes, null);
     return { ok: true };
   }
 
