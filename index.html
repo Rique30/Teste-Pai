@@ -460,6 +460,29 @@ table.sheet{--zs:1;border-collapse:collapse;table-layout:fixed;width:100%;font-s
 #despSheet thead th,#despSheet thead th.num{text-align:center}
 #despSheet td>input,#despSheet td.num input{text-align:center}
 #despSheet td.anx{text-align:center;padding:0 calc(4px*var(--zs))}
+/* mensagem da NF: o fundo desenha a faixa amarela atrás do texto, que continua editável */
+.msg-caixa{display:grid;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);overflow:hidden}
+.msg-caixa:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.msg-caixa>*{grid-area:1/1;min-width:0;margin:0;padding:10px 12px;border:0;font:15px/1.6 var(--f-body);white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:normal}
+.msg-fundo{color:transparent;min-height:250px;pointer-events:none}
+.msg-fundo mark{display:block;background:#FFE45C;color:transparent;margin:0 -6px;padding:0 6px}
+.msg-caixa textarea{width:100%;height:100%;background:transparent;resize:none;overflow:hidden;outline:0;position:relative}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .msg-fundo mark{background:#6B5800}}
+:root[data-theme="dark"] .msg-fundo mark{background:#6B5800}
+/* janela do PDF: marcar os itens */
+.pdf-abas{display:flex;gap:6px;flex-wrap:wrap}
+.pdf-abas button{padding:7px 14px;border:1px solid var(--line-strong);border-radius:99px;background:var(--surface);color:var(--ink);font:500 .88rem var(--f-body);cursor:pointer}
+.pdf-abas button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pdf-topo{display:flex;gap:12px;align-items:center;margin:12px 0 8px}
+.pdf-topo input{flex:1;min-width:0}
+.pdf-topo .linkbtn{white-space:nowrap}
+.pdf-itens{height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pdf-itens label{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink);font:400 .92rem var(--f-body)}
+.pdf-itens label:hover,.pdf-itens label:has(input:checked){background:var(--accent-soft)}
+.pdf-itens input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.pdf-itens .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.pdf-itens small{display:block;color:var(--muted);font-size:.82rem}
+.pdf-itens .vl{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* janela de mudar nome (arquivo ou prestador) e menu do prestador na planilha */
 .nome-linha{display:flex;align-items:center;gap:8px}
 .nome-linha input{flex:1;min-width:0}
@@ -470,7 +493,9 @@ table.sheet{--zs:1;border-collapse:collapse;table-layout:fixed;width:100%;font-s
 .prest-pop .op{display:flex;align-items:center;gap:9px;width:100%;padding:10px;border:0;border-radius:6px;background:none;color:var(--ink);font:500 .92rem var(--f-body);text-align:left;cursor:pointer}
 .prest-pop .op:hover,.prest-pop .op:focus-visible{background:var(--accent-soft);color:var(--accent)}
 /* campo só de leitura: os dois cliques chegam na célula */
-.sheet td>input[data-k="prestador"]:disabled{pointer-events:none}
+.sheet td>textarea[data-k="prestador"]:disabled{pointer-events:none}
+/* a coluna alarga até caber o nome inteiro do prestador; só um nome enorme (mais de 900px) quebra linha */
+.sheet td>textarea[data-k="prestador"]{overflow-wrap:anywhere}
 /* nomes que mudam com dois cliques */
 [data-rot]{cursor:default}
 [data-rot][contenteditable="true"]{cursor:text;outline:2px solid var(--accent);outline-offset:2px;border-radius:3px;background:var(--surface);color:var(--ink);padding:0 4px;text-transform:none}
@@ -723,6 +748,7 @@ body.view-planilha .topbar .crumb{display:none}
   .filtros>label{white-space:nowrap;letter-spacing:.03em}
   .filtros>label[for="fIni"]{flex-grow:1.35}
   .filtros>label[for="fDisc"]{flex-grow:1.15}
+  .filtros>label[for="fPrest"]{flex-grow:1.9}
   .filtros>label>select{width:100%;min-width:0;text-overflow:ellipsis}
   .filtros .linkbtn{flex:none;white-space:nowrap}
 }
@@ -781,7 +807,7 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
         <button type="button" role="tab" title="Planilha" id="tabPlanilha" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg><span class="lbl">Planilha</span></button>
         <button type="button" role="tab" title="OS" id="tabFichas" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="lbl">OS</span></button>
         <button type="button" role="tab" title="Nota Fiscal" id="tabNotas" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="lbl">Nota Fiscal</span></button>
-        <button type="button" role="tab" title="Hangar Helisul" id="tabDespesas" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 15h3M14 15h4M8 4v16"/></svg><span class="lbl" id="tabDespLbl">Hangar Helisul</span></button>
+        <button type="button" role="tab" title="Helisul" id="tabDespesas" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 15h3M14 15h4M8 4v16"/></svg><span class="lbl" id="tabDespLbl">Helisul</span></button>
         <button type="button" role="tab" title="Monitor" id="tabMonitor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lbl">Monitor</span></button>
         <button type="button" title="Novidades" id="tabNovidades" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span class="lbl">Novidades</span><span class="novo" id="novoBadge" hidden></span></button>
         <button type="button" role="tab" title="Equipe" id="tabEquipe" aria-selected="false" class="so-admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lbl">Equipe</span></button>
@@ -951,6 +977,16 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
   <div class="row-actions"><button class="btn com-ico" type="button" id="arqMais" data-anexar=""><svg class="clip" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>Anexar mais arquivos</button><button class="btn primary" type="button" id="arqFechar">Fechar</button></div>
 </dialog>
 
+<dialog id="dlgPdf">
+  <h2>O que vai no PDF?</h2>
+  <div class="pdf-corpo">
+    <div class="pdf-abas" id="pdfAbas" role="group" aria-label="Lista"><button type="button" data-pdf-aba="os">OS</button><button type="button" data-pdf-aba="nf">Notas fiscais</button><button type="button" data-pdf-aba="hel">Helisul</button></div>
+    <div class="pdf-topo"><input id="pdfBusca" type="search" placeholder="Buscar nesta lista" aria-label="Buscar nesta lista"><button type="button" class="linkbtn" id="pdfTodos">Marcar todos</button></div>
+    <div class="pdf-itens" id="pdfItens"></div>
+    <div class="login-err" id="pdfErro" role="alert" hidden></div>
+  </div>
+  <div class="row-actions"><span class="sub" id="pdfConta" aria-live="polite" style="margin:0 auto 0 0"></span><button class="btn" type="button" id="pdfFechar">Voltar</button><button class="btn" type="button" id="pdfImprimir">Imprimir</button><button class="btn primary" type="button" id="pdfBaixar">Baixar PDF</button></div>
+</dialog>
 <dialog id="dlgNome">
   <form id="formNome" class="form-nome" novalidate>
     <h2 id="nomeTitulo">Mudar o nome</h2>
@@ -969,7 +1005,7 @@ body.planilha-max .filtros{grid-template-columns:minmax(220px,420px)}
 <dialog id="dlgMsg" aria-labelledby="msgTitulo">
   <h2 id="msgTitulo">Mensagem da nota fiscal</h2>
   <p class="sub" style="margin:-6px 0 12px">Confira o texto, mude se quiser e envie pelo WhatsApp ou por e-mail. O arquivo não vai junto: anexe pelo WhatsApp ou pelo e-mail.</p>
-  <textarea id="msgTexto" rows="11" style="width:100%;font:15px/1.45 var(--f-body);padding:10px 12px;border:1px solid var(--line-strong);border-radius:6px;resize:vertical" aria-label="Texto da mensagem"></textarea>
+  <div class="msg-caixa"><div class="msg-fundo" id="msgFundo" aria-hidden="true"></div><textarea id="msgTexto" aria-label="Texto da mensagem"></textarea></div>
   <div class="row-actions" style="flex-wrap:wrap">
     <span class="sub" id="msgAviso" role="status" style="margin:0 auto 0 0"></span>
     <button class="btn" type="button" id="msgCopiar">Copiar mensagem</button>
@@ -1220,14 +1256,25 @@ function textoMsg(d){
     `Serviço: ${d.servico||"—"}`,
     d.os?`OS: ${d.os}${d.dataOs?" · "+dataBR(d.dataOs):""}`:"OS: nota avulsa",
     `NF nº: ${d.nf||"—"}`,
-    `Emissão: ${dataBR(d.emissao)} · Vencimento: ${dataBR(d.venc)}`,
-    `Valor: ${fmtMoeda(d.valor,d.moeda)}`];
+    // em destaque: o WhatsApp não tem texto com fundo colorido, então lá vai negrito com o quadrado amarelo
+    `🟨 *Emissão: ${dataBR(d.emissao)} · Vencimento: ${dataBR(d.venc)}*`,
+    `🟨 *Valor: ${fmtMoeda(d.valor,d.moeda)}*`];
   if(d.arquivos?.length) l.push("",d.novos?(d.arquivos.length>1?`Arquivos anexados (${d.arquivos.length}):`:"Arquivo anexado:"):`Arquivos da nota (${d.arquivos.length}):`,...d.arquivos.map(n=>"• "+n));
   return l.join("\n");
 }
 const dadosMsgOs=(it,novos)=>({prestador:it.prestador,servico:discrTxt(it),os:it.numero,dataOs:it.data,nf:nfInfo(it).num,emissao:it.nf?.data,venc:it.nf?.vencimento,valor:valorNf(it),moeda:moedaDe(it),arquivos:(novos||anexosDaOs(it)).map(a=>a.nome),novos:!!novos});
 const dadosMsgNf=(a,novo)=>{ const os=osDe(a); return {prestador:a.prestador,servico:(a.servicos||[]).join(", ")||a.obs,os:os?.numero,dataOs:a.dataServ,nf:a.numero,emissao:a.data,venc:a.vencimento,valor:a.valor,moeda:a.moeda||(os?moedaDe(os):"BRL"),arquivos:a.anexo?[a.anexo.nome]:[],novos:!!novo}; };
+const linhaAmarela=l=>/^(🟨\s*)?\*?(Emissão|Valor):/u.test(l);
+// versão com o amarelo de verdade: é a que entra ao colar no e-mail
+const htmlMsg=t=>`<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${t.split("\n").map(l=>{
+  const am=linhaAmarela(l), x=esc(l.replace(/^🟨\s*/u,"")).replace(/\*([^*]+)\*/g,"<b>$1</b>")||"<br>";
+  return `<div>${am?`<span style="background-color:#FFE45C;color:#000">${x}</span>`:x}</div>`; }).join("")}</div>`;
+function pintarMsg(){
+  // uma linha por bloco, com a mesma quebra do texto; o espaço invisível segura a altura da linha vazia
+  $("#msgFundo").innerHTML=$("#msgTexto").value.split("\n").map(l=>linhaAmarela(l)?`<mark>${esc(l)}</mark>`:`<div>${esc(l)||"&#8203;"}</div>`).join("");
+}
 function atualizarLinksMsg(){
+  pintarMsg();
   const t=$("#msgTexto").value, assunto=t.split("\n").find(x=>x.startsWith("NF nº"))||"Nota fiscal";
   $("#msgZap").href="https://wa.me/?text="+encodeURIComponent(t);
   $("#msgEmail").href="mailto:?subject="+encodeURIComponent(`${assunto} · ${APP_NOME}`)+"&body="+encodeURIComponent(t.replace(/\*/g,""));
@@ -1240,7 +1287,11 @@ $("#msgTexto").addEventListener("input",atualizarLinksMsg);
 $("#msgFechar").addEventListener("click",()=>$("#dlgMsg").close());
 $("#msgCopiar").addEventListener("click",async()=>{
   const t=$("#msgTexto").value;
-  try{ await navigator.clipboard.writeText(t); $("#msgAviso").textContent="Mensagem copiada."; }
+  try{
+    // copia as duas versões: o WhatsApp usa o texto e o e-mail usa a que tem o amarelo
+    try{ await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([t],{type:"text/plain"}),"text/html":new Blob([htmlMsg(t)],{type:"text/html"})})]); }
+    catch(_){ await navigator.clipboard.writeText(t); }
+    $("#msgAviso").textContent="Mensagem copiada."; }
   catch(_){ $("#msgTexto").select(); $("#msgAviso").textContent="Selecionei o texto: aperte Ctrl+C para copiar."; }
 });
 document.addEventListener("click",e=>{
@@ -1545,7 +1596,7 @@ const COLS=[
   {h:"Data da OS",k:"data",type:"date",w:96},
   {h:"OS",k:"numero",w:84},
   {h:"Local",k:"aeroporto",w:90,auto:360},
-  {h:"Prestador",k:"prestador",w:100,auto:360},
+  {h:"Prestador",k:"prestador",w:100,auto:900,area:true,cresce:true},
   {h:"Discriminação",discr:true,w:120,auto:420},
   {h:"Qtd.",qtd:true,w:96},
   {h:"Moeda",moeda:true,w:64},
@@ -1647,16 +1698,28 @@ function renderSheet0(){
     ${rows.length?"":`<tr><td class="rn"></td><td class="ro" colspan="${cols.length}">Nenhum serviço encontrado.</td></tr>`}</tbody>`;
   $("#sheet").querySelectorAll("textarea.cresce").forEach(crescer);
   $("#sheet").querySelectorAll("tbody td:not(.rn):not(.obsico)").forEach(travarCelula);
-  // colunas congeladas: da Data da OS até o Prestador ficam paradas ao rolar para o lado (com qualquer zoom)
-  const nFixas=Math.max(2,cols.findIndex(c=>c.k==="prestador")+1), L=[];
-  for(let j=0,x=Math.round(38*escala);j<nFixas;j++){ L.push(x); x+=cols[j].w; }
-  $("#sheet").querySelectorAll("tr").forEach(tr=>L.forEach((left,j)=>{ const c=tr.children[j+1]; if(!c||c.colSpan>1) return; c.classList.add("fixa"); if(j===nFixas-1) c.classList.add("fixa-ult"); c.style.left=left+"px"; }));
-  folgaSheet={larg,fixas:L[nFixas-1]+cols[nFixas-1].w,ult:cols[cols.length-1].w}; folgaFinal();
+  folgaSheet={larg,cols,k,ult:cols[cols.length-1].w}; folgaFinal();
 }
-// última coluna larga: dá para rolar até qualquer coluna (ex.: Valor NF) ficar logo depois do Prestador
+// colunas congeladas: da Data da OS até o Prestador ficam paradas ao rolar para o lado (com qualquer zoom).
+// Se elas ocuparem quase a tela toda (nome comprido), o Prestador e depois o Local rolam junto, para dar para ver as outras colunas
+function fixarColunas(){
+  const {cols,k}=folgaSheet, tela=$("#sheetView .sheet-scroll").clientWidth, ini=Math.round(38*k);
+  const ate=n=>cols.slice(0,n).reduce((s,c)=>s+c.w,ini);
+  let n=Math.max(2,cols.findIndex(c=>c.k==="prestador")+1);
+  while(tela && n>2 && ate(n)>tela*.75) n--;
+  folgaSheet.fixas=ate(n);
+  if(folgaSheet.n===n) return;
+  folgaSheet.n=n;
+  $("#sheet").querySelectorAll("tr").forEach(tr=>{ for(let j=0;j<cols.length;j++){
+    const c=tr.children[j+1]; if(!c||c.colSpan>1) return;
+    c.classList.toggle("fixa",j<n); c.classList.toggle("fixa-ult",j===n-1); c.style.left=j<n?ate(j)+"px":"";
+  } });
+}
+// última coluna larga: dá para rolar até qualquer coluna (ex.: Valor NF) ficar logo depois das congeladas
 let folgaSheet=null;
 function folgaFinal(){
   const sc=$("#sheetView .sheet-scroll"), th=$("#sheet thead th:last-child"); if(!folgaSheet||!sc||!th) return;
+  fixarColunas();
   const extra=Math.max(0,sc.clientWidth-2-folgaSheet.fixas-folgaSheet.ult);
   th.style.width=(folgaSheet.ult+extra)+"px";
   $("#sheet").style.minWidth=$("#sheet").style.width=(folgaSheet.larg+extra)+"px";
@@ -1672,7 +1735,7 @@ function travarCelula(td){
 }
 function destravarCelula(td){
   // Prestador preenchido: em vez de abrir a célula, mostra o menu; vazio, digita direto
-  const prest=td.querySelector('input[data-k="prestador"]'), nomePrest=prest?.value.trim();
+  const prest=td.querySelector('[data-k="prestador"]'), nomePrest=prest?.value.trim();
   if(nomePrest){ abrirPrestPop(td,nomePrest); return; }
   td.classList.remove("trava");
   if(td.title==="Clique duas vezes para editar") td.removeAttribute("title");
@@ -1747,13 +1810,15 @@ $("#sheet").addEventListener("dblclick",e=>{ const td=e.target.closest?.("td.tra
 $("#sheet").addEventListener("keydown",e=>{
   const td=e.target.closest?.("td.trava");
   // Esc fecha a célula aberta
+  // o prestador é um nome só: Enter salva em vez de pular linha
+  if(!td && e.key==="Enter" && e.target.dataset?.k==="prestador"){ e.preventDefault(); e.target.blur(); return; }
   if(!td){ if(e.key==="Escape" && e.target.closest?.("td")){ e.preventDefault(); e.target.blur(); } return; }
   if(e.key==="Enter"||e.key==="F2"){ e.preventDefault(); destravarCelula(td); }
   else if(e.key!=="Tab" && !e.key.startsWith("Arrow")){ e.preventDefault(); }
 },true);
 // ao sair da célula ela trava de novo
 $("#sheet").addEventListener("focusout",e=>{ const td=e.target.closest?.("td"); if(td && !td.contains(e.relatedTarget)) travarCelula(td); });
-function crescer(t){ t.style.height="auto"; t.style.height=Math.max(42,t.scrollHeight)+"px"; }
+function crescer(t){ t.style.height="auto"; t.style.height=Math.max(t.dataset.k==="prestador"?0:42,t.scrollHeight)+"px"; }
 document.addEventListener("input",e=>{ if(e.target.matches?.("textarea.cresce")) crescer(e.target); });
 // data na planilha: digita só os números (051126) e as barras entram sozinhas → 05/11/26
 document.addEventListener("beforeinput",e=>{
@@ -1819,6 +1884,7 @@ $("#sheet").addEventListener("change",e=>{
     const patch={nf:{...it.nf,[f]:v}};
     if(f==="valor") patch.nfValorManual=v!==(Number(it.valorOs)||0); // valor diferente da OS fica como foi digitado
     save(it,patch,ac); }
+  else if(k==="prestador") save(it,{prestador:t.value.replace(/\s+/g," ").trim()},ac);
   else if(k==="moeda") save(it,{moeda:t.value},"Alterou a moeda para "+MOEDAS[t.value]);
   else if(k==="numero"){
     const num=num6(t.value);
@@ -2268,7 +2334,7 @@ $("#nfFiltro").addEventListener("change",renderNotas);
 // --- Hangar Helisul (antes Despesas - Helisul): setor separado, editado direto na planilha (NF com impostos, créditos e saldo corrido) ---
 let despesas=[], despExcluir=null;
 // nomes da aba que mudam com dois cliques (ficam salvos em config/rotulosHangar, iguais para todos)
-const ROT_PADRAO={titulo:"Hangar Helisul",data:"Data",nf:"NF",bruto:"Total NF",imp:"Impostos (%)",liq:"Débito",cred:"Crédito",saldo:"Saldo",anexos:"Documentos",novo:"Novo lançamento"};
+const ROT_PADRAO={titulo:"Helisul",data:"Data",nf:"NF",bruto:"Total NF",imp:"Impostos (%)",liq:"Débito",cred:"Crédito",saldo:"Saldo",anexos:"Documentos",novo:"Novo lançamento"};
 let rotulos={...ROT_PADRAO};
 const rot=k=>String(rotulos[k]||"").trim()||ROT_PADRAO[k];
 function aplicarRotulos(){
@@ -2474,7 +2540,7 @@ $("#tabDespesas").addEventListener("click",()=>setView("despesas"));
 $("#tabMonitor").addEventListener("click",()=>setView("monitor"));
 $("#tabEquipe").addEventListener("click",()=>setView("equipe"));
 // --- novidades: lista de atualizações; a bolinha vermelha aparece quando há novidade que a pessoa ainda não viu ---
-const NOVIDADES=[["2026-12-29", ["Conexões de IA: na aba Equipe, o administrador liga o Claude, o ChatGPT ou outro sistema para consultar, adicionar e alterar notas fiscais. A IA não exclui nada, e o que ela muda aparece no histórico.", "Arquivos anexados: novo botão Renomear, na OS, na Nota Fiscal e no Hangar Helisul. O final do arquivo (.pdf, .jpg) não muda.", "Planilha: dois cliques no prestador abrem um menu para mudar o nome dele em todas as OS e notas fiscais ou filtrar a planilha por ele. Para trocar o prestador de uma OS só, use o lápis da linha."]], ["2026-12-18", ["Ícones iguais em todas as telas: lápis para editar, lixeira para excluir e clipe para anexar (planilha, OS, notas fiscais, anexos, Hangar Helisul e Equipe). Na planilha, o lápis abre a OS.", "Novo botão Gerar PDF, ao lado do Gerar Excel, com as mesmas abas: Serviços, Notas fiscais e Hangar Helisul.", "A ligação automática com o Controle Starlink foi desligada: os dois apps agora são separados. OS criadas aqui não vão mais para lá, e linhas lançadas lá não viram mais OS aqui."]], ["2026-12-16", ["Monitor: o quadro Resumo fica parado no topo e só os outros quadros rolam.", "A aba Despesa - Helisul passou a se chamar Hangar Helisul.", "Hangar Helisul: as colunas Bruto e Líquido viraram Total NF e Débito, e os quadros do topo ficaram Total NF, Débito, Crédito e Saldo.", "Hangar Helisul: clique duas vezes no título, nos nomes dos quadros, nos nomes das colunas ou no botão Novo lançamento para mudar o nome. O nome novo fica salvo para todos.", "Hangar Helisul: o botão + Nova linha saiu; para lançar, use o botão Novo lançamento, no alto da página.", "Hangar Helisul: os nomes das colunas e os valores ficaram centralizados.", "Hangar Helisul: nova coluna Documentos para anexar PDFs ou fotos em cada linha (dá para anexar vários, ver e remover).", "Hangar Helisul: os quadros e o cabeçalho da tabela ficam parados no topo, e só as linhas rolam.", "A foto do menu de abas foi trocada."]], ["2026-12-15", ["A aba Despesas passou a se chamar Despesa - Helisul (no menu, no título e na aba do Excel).", "Despesas - Helisul: com a aba vazia, o botão Trazer os lançamentos da planilha Helisul grava os 19 lançamentos da planilha (21/08/25 a 13/11/26), com saldo final de 7.620,16.", "Gerar Excel: o arquivo ganhou a aba Despesas, igual à planilha Helisul (Data, NF, Bruto, Impostos, Líquido, Crédito e Saldo), com fórmulas no Líquido, no Saldo e na linha TOTAL.", "Ligação com o Controle Starlink: cada OS em reais é também uma linha Extra de um Relatório de Despesa de lá. Criou, mudou ou excluiu uma OS aqui, a linha muda lá (no último relatório aberto); e uma linha Extra lançada lá vira uma OS aqui, com a observação \"Veio do Controle Starlink\". Relatórios fechados lá não mudam.", "Aba Despesas: agora grava no banco do site (antes o servidor recusava).", "Nova aba Despesas: um setor separado, no formato da planilha Helisul. Cada lançamento é uma nota fiscal (bruto, impostos e líquido) ou um crédito, e a coluna Saldo mostra créditos menos o líquido das notas, linha a linha. Não mistura com as OS nem com a aba Nota Fiscal."]], ["2026-12-10", ["Planilha: o botão Excluir da linha voltou a funcionar com um clique (aparece SIM / VOLTAR para confirmar).", "Planilha: Abrir OS abre a OS por cima da planilha; ao Cancelar ou Salvar, você continua na planilha em vez de ir para Ordens de serviço.", "Planilha: novos quadros acima da tabela com o Total de litros, o Total das NF em reais e o Total das NF em dólar. Eles somam só as linhas que aparecem, então mudam junto com a busca e os filtros (Ano, Mês, Prestador, Moeda e os outros).", "Planilha: novos filtros Ano e Discriminação (serviço). Com um ano escolhido, o filtro Mês mostra só os meses daquele ano.", "Planilha: os títulos das colunas Valor unit., Valor da OS e Valor NF ficaram centralizados.", "Planilha: no computador todos os filtros ficam em uma linha só, na ordem Buscar, Ano, Mês, Prestador, Discriminação, Nota fiscal, Início, Pagamento e Moeda."]], ["2026-12-09", ["Planilha: a página não rola mais junto; fica só a barra de rolagem da própria planilha, e o topo com os filtros fica parado.", "Novo perfil Financeiro (Equipe): a pessoa vê tudo, mas só pode alterar o Início do processo e o Pagamento. O servidor confere a mesma regra.", "No celular, nas abas OS e Nota Fiscal os quadros do topo ficaram pequenos e, junto com a busca e o filtro, ficam parados no topo enquanto a lista rola.", "Aba OS: o topo ficou igual ao da Nota Fiscal, com os quadros Total de OS, Aguardando início do processo, Aguardando pagamento e Pago (clique num quadro para ver só aquela coluna) e uma busca por OS, local, prestador, serviço ou NF.", "Nota Fiscal: o filtro de status ganhou cor para chamar atenção (amarelo forte em Aguardando início do processo, vermelho em Vencidas, amarelo claro em Aguardando pagamento, verde em Pagas).", "A aba Nota Fiscal agora sempre abre mostrando as notas em Aguardando início do processo. Para ver as outras, é só trocar o filtro ou clicar nos quadros do topo.", "Planilha: a última coluna ficou larga, então dá para rolar para o lado até a coluna Valor NF (ou qualquer outra) ficar logo ao lado do Prestador.", "Ao anexar o arquivo de uma NF, abre uma mensagem pronta (prestador, serviço, OS, NF, datas, valor e arquivos) com os botões Copiar, Abrir no WhatsApp e Abrir no e-mail. Na aba Nota Fiscal, o botão Mensagem de cada nota abre a mesma janela.", "Nota Fiscal: o topo (título, números, busca e filtro) fica parado e só a lista de notas rola.", "Nota Fiscal: o valor total da nota aparece em dólar (US$) quando a OS é em dólar; antes aparecia sempre em R$.", "O app passou a se chamar Controle de Notas Falcon 900 PT-LBM.", "Planilha: ao rolar para o lado, ficam paradas as colunas Data da OS, OS, Local e Prestador.", "Planilha: quando a OS não tem quantidade, a unidade (un, L, kg) fica oculta. Para escolher, passe o mouse ou clique na célula.", "Planilha: o balão de observação ficou num laranja mais claro."]], ["2026-12-05", ["As colunas Data da OS e OS (e o cabeçalho) ficam fixas com qualquer zoom da planilha e em qualquer navegador. O zoom agora aumenta ou diminui as letras e as colunas da própria planilha, sem usar o zoom do navegador.", "No quadro da aba OS, a primeira coluna ganhou o título Aguardando início do processo, como as outras duas."]], ["2026-12-04", ["Anexar NF na planilha voltou a funcionar: o botão Anexar NF (e o de ver os arquivos) abre com um clique, também no celular. Antes ele não respondia, e clicar duas vezes marcava ou desmarcava a NF recebida sem querer.", "Anexar foto pelo celular voltou a funcionar: fotos do iPhone (HEIC), fotos grandes e arquivos que chegavam sem tipo agora são convertidos para JPEG antes de enviar. Se uma foto não abrir, aparece o motivo e o que fazer.", "Os números e textos da planilha ficaram maiores (letra 18).", "As colunas da planilha ficaram mais juntas: cada uma tem só a largura do que está escrito nela.", "Para esconder ou mostrar as abas, clique no avião azul do logo, no alto do menu. Saiu o botão que ficava ao lado do título.", "O topo da planilha ficou compacto, em duas linhas: na de cima o título, os contadores (Aguardando início, Aguardando pagamento e Pago) e os botões; na de baixo a busca e os filtros.", "Observação: o balão laranja fica numa coluna só de ícones, logo depois do Valor NF, e ao clicar nele aparece o texto da observação. A coluna Observação, quando aberta, ficou com a cor normal da planilha.", "Zoom na planilha: os botões − e + aumentam ou diminuem (de 60% a 160%), e clicar no número volta para 100%. Também funciona com Ctrl + rodinha do mouse em cima da planilha. O zoom escolhido fica salvo neste aparelho."]], ["2026-11-17", ["Os centavos dos valores entram certo também no celular: em alguns teclados o número ia para o lugar errado (1500,75 virava 150.075,00 ou um número enorme). Agora o campo funciona com qualquer teclado, com vírgula ou ponto.", "A tabela ficou com cara de tabela de verdade: sem número nas linhas, sem as setinhas e sem os ícones de calendário. O campo de edição só aparece ao passar o mouse ou clicar na célula."]], ["2026-11-15", ["A planilha ganhou visual de tabela: sem as letras das colunas e sem a grade do Excel, com cabeçalho escuro e linhas alternadas.", "A letra da tabela ficou maior e mais nítida (fonte Inter)."]], ["2026-11-10", ["A caixa de Observação começa sempre fechada e fecha sozinha ao clicar fora dela.", "A OS excluída some na hora da planilha e não reaparece.", "Ajustar à tela encolhe a planilha só até um tamanho legível; o que não couber dá para rolar para o lado."]], ["2026-11-09", ["Nova coluna Confirmação do serviço na planilha, logo depois do Recebimento da nota fiscal: Pendente ou Confirmado (em roxo), com o nome de quem confirmou e a data. Também aparece na OS e no Excel."]], ["2026-11-05", ["Discriminação virou uma lista de serviços: escolha um ou vários, e cada um aparece ao lado. Em \"Outro serviço…\" dá para criar um novo.", "Anexe o arquivo da nota fiscal direto na planilha (Anexar NF / Ver NF) e nos detalhes da OS.", "Caixa de Observação que abre e fecha na planilha, na OS e na nota fiscal. A coluna Observação da planilha pode ser ocultada.", "Novidades: esta lista com todas as atualizações do site.", "Aba Nota Fiscal: filtro por Processo de pagamento pendente, Pago e Pagamento pendente, e o status do pagamento em cada nota.", "Os cartões de nota fiscal não mostram mais a lista de serviços.", "No quadro da aba OS, cada cartão mostra Data / Prestador de serviço / Local.", "Saíram as caixas de legenda acima da planilha.", "A coluna Observação da planilha fica logo depois de Valor NF.", "Dá para anexar vários arquivos da nota fiscal na mesma OS, escolhendo vários de uma vez ou anexando mais depois.", "A janela de arquivos ficou mais larga e mostra o nome inteiro de cada arquivo.", "Os cartões da aba Nota Fiscal mostram os arquivos anexados, com o nome inteiro e o botão Ver, e dá para anexar dali.", "Saiu o Total geral da aba Nota Fiscal.", "Nº da OS e da NF começam em 000000 e os números digitados entram pela direita (427 vira 000427).", "O Valor da NF vem igual ao Valor da OS; se for diferente, é só digitar o valor da nota.", "A coluna Observação começa oculta (botão Mostrar observações). Linhas com observação mostram um balão no número da linha.", "A linha da planilha fica mais destacada ao passar o mouse ou editar.", "Administradores podem excluir uma OS direto na planilha (botão Excluir na linha, com confirmação).", "Clicar na Discriminação da planilha abre a lista de serviços numa janela para mudar ali mesmo.", "A coluna Observação volta a começar oculta para todos.", "Anexar arquivo não marca mais a NF como recebida: ela fica recebida quando o número da NF é preenchido ou quando alguém marca.", "Planilha com painéis congelados, como no Excel: o cabeçalho fica fixo ao rolar para baixo e as colunas Data da OS e OS ficam fixas ao rolar para o lado.", "Apagar o número da NF (deixando 000000) volta o status para Aguardando a nota fiscal.", "Datas da planilha só com números e ano de 2 dígitos (05/11/26); para digitar, 051126.", "Local, Prestador e Discriminação ficam da largura do nome; a Observação cresce para mostrar o texto todo.", "No celular só o cabeçalho fica congelado.", "Excluir OS e Remover arquivo pedem confirmação com SIM e VOLTAR.", "A OS excluída some da planilha na hora, sem precisar atualizar a página.", "A discriminação escrita nas OS antigas passou a ser o item da Discriminação, e os 13 serviços que vinham marcados por padrão saíram."]], ["2026-11-04", ["Valores mostram o ,00 enquanto você digita, com o ponto do milhar aparecendo na hora.", "A coluna Data da OS passou a ser a primeira da planilha.", "Números de OS e de nota fiscal sempre com 6 dígitos (011 vira 000011).", "Valor unitário com 6 casas depois da vírgula, quantidade com ponto no milhar e valores zerados como 0,00.", "OS em ordem de data, da mais recente para a mais antiga. O mesmo número de OS pode ser usado mais de uma vez."]], ["2026-11-03", ["Filtros na planilha: Nota fiscal, Início do processo, Pagamento, Prestador, Mês da OS e Moeda.", "Planilha com 3 status (Recebimento da nota fiscal, Início do processo e Pagamento) e legenda das cores.", "Recebimento da nota fiscal pode ser marcado com um clique, mesmo antes de lançar a nota.", "Aba OS com quadro de pagamento e cards do topo: Aguardando a nota fiscal, Aguardando o início do processo de pagamento e Pendente de pagamento.", "Saíram o check Ciente e a linha TOTAL. Confirmado virou Processo de pagamento.", "Notas fiscais passam a ser criadas só pela aba Nota Fiscal, com anexo do arquivo (PDF ou foto).", "Datas aceitam o ano com 2 dígitos (26 vira 2026) e a planilha ficou mais compacta.", "Novas fotos de fundo e no menu das abas.", "Site ligado ao banco de dados: login com senha e as mesmas OS em todos os aparelhos.", "Número da OS editável, valor em real ou dólar, valor unitário e perfil Desenvolvedor."]], ["2026-10-30", ["Foto do jato no fundo da página.", "Planilha: Ajustar à tela, maximizar e esconder as abas.", "Checks de confirmação e pagamento na planilha e na OS.", "Quantidade com unidade (unidade, litros ou quilos).", "Aba Equipe para criar contas, aba Monitor e histórico de ações.", "Login com troca de senha no primeiro acesso e vencimento da nota fiscal."]], ["2026-10-29", ["Primeira versão: planilha de OS, nota fiscal e geração de Excel."]]];
+const NOVIDADES=[["2026-12-29", ["Conexões de IA: na aba Equipe, o administrador liga o Claude, o ChatGPT ou outro sistema para consultar, adicionar e alterar notas fiscais. A IA não exclui nada, e o que ela muda aparece no histórico.", "Arquivos anexados: novo botão Renomear, na OS, na Nota Fiscal e na aba Helisul. O final do arquivo (.pdf, .jpg) não muda.", "Planilha: dois cliques no prestador abrem um menu para mudar o nome dele em todas as OS e notas fiscais ou filtrar a planilha por ele. Para trocar o prestador de uma OS só, use o lápis da linha.", "Planilha: a coluna Prestador alarga até caber o nome inteiro, e o filtro Prestador ficou mais largo.", "A aba Hangar Helisul agora se chama Helisul.", "Gerar PDF: agora você marca um ou vários itens (OS, notas fiscais ou linhas da Helisul) para baixar em PDF ou imprimir, sem precisar levar tudo.", "Mensagem da nota fiscal: as linhas de Emissão, Vencimento e Valor aparecem com destaque amarelo. No WhatsApp elas vão em negrito com 🟨."]], ["2026-12-18", ["Ícones iguais em todas as telas: lápis para editar, lixeira para excluir e clipe para anexar (planilha, OS, notas fiscais, anexos, Hangar Helisul e Equipe). Na planilha, o lápis abre a OS.", "Novo botão Gerar PDF, ao lado do Gerar Excel, com as mesmas abas: Serviços, Notas fiscais e Hangar Helisul.", "A ligação automática com o Controle Starlink foi desligada: os dois apps agora são separados. OS criadas aqui não vão mais para lá, e linhas lançadas lá não viram mais OS aqui."]], ["2026-12-16", ["Monitor: o quadro Resumo fica parado no topo e só os outros quadros rolam.", "A aba Despesa - Helisul passou a se chamar Hangar Helisul.", "Hangar Helisul: as colunas Bruto e Líquido viraram Total NF e Débito, e os quadros do topo ficaram Total NF, Débito, Crédito e Saldo.", "Hangar Helisul: clique duas vezes no título, nos nomes dos quadros, nos nomes das colunas ou no botão Novo lançamento para mudar o nome. O nome novo fica salvo para todos.", "Hangar Helisul: o botão + Nova linha saiu; para lançar, use o botão Novo lançamento, no alto da página.", "Hangar Helisul: os nomes das colunas e os valores ficaram centralizados.", "Hangar Helisul: nova coluna Documentos para anexar PDFs ou fotos em cada linha (dá para anexar vários, ver e remover).", "Hangar Helisul: os quadros e o cabeçalho da tabela ficam parados no topo, e só as linhas rolam.", "A foto do menu de abas foi trocada."]], ["2026-12-15", ["A aba Despesas passou a se chamar Despesa - Helisul (no menu, no título e na aba do Excel).", "Despesas - Helisul: com a aba vazia, o botão Trazer os lançamentos da planilha Helisul grava os 19 lançamentos da planilha (21/08/25 a 13/11/26), com saldo final de 7.620,16.", "Gerar Excel: o arquivo ganhou a aba Despesas, igual à planilha Helisul (Data, NF, Bruto, Impostos, Líquido, Crédito e Saldo), com fórmulas no Líquido, no Saldo e na linha TOTAL.", "Ligação com o Controle Starlink: cada OS em reais é também uma linha Extra de um Relatório de Despesa de lá. Criou, mudou ou excluiu uma OS aqui, a linha muda lá (no último relatório aberto); e uma linha Extra lançada lá vira uma OS aqui, com a observação \"Veio do Controle Starlink\". Relatórios fechados lá não mudam.", "Aba Despesas: agora grava no banco do site (antes o servidor recusava).", "Nova aba Despesas: um setor separado, no formato da planilha Helisul. Cada lançamento é uma nota fiscal (bruto, impostos e líquido) ou um crédito, e a coluna Saldo mostra créditos menos o líquido das notas, linha a linha. Não mistura com as OS nem com a aba Nota Fiscal."]], ["2026-12-10", ["Planilha: o botão Excluir da linha voltou a funcionar com um clique (aparece SIM / VOLTAR para confirmar).", "Planilha: Abrir OS abre a OS por cima da planilha; ao Cancelar ou Salvar, você continua na planilha em vez de ir para Ordens de serviço.", "Planilha: novos quadros acima da tabela com o Total de litros, o Total das NF em reais e o Total das NF em dólar. Eles somam só as linhas que aparecem, então mudam junto com a busca e os filtros (Ano, Mês, Prestador, Moeda e os outros).", "Planilha: novos filtros Ano e Discriminação (serviço). Com um ano escolhido, o filtro Mês mostra só os meses daquele ano.", "Planilha: os títulos das colunas Valor unit., Valor da OS e Valor NF ficaram centralizados.", "Planilha: no computador todos os filtros ficam em uma linha só, na ordem Buscar, Ano, Mês, Prestador, Discriminação, Nota fiscal, Início, Pagamento e Moeda."]], ["2026-12-09", ["Planilha: a página não rola mais junto; fica só a barra de rolagem da própria planilha, e o topo com os filtros fica parado.", "Novo perfil Financeiro (Equipe): a pessoa vê tudo, mas só pode alterar o Início do processo e o Pagamento. O servidor confere a mesma regra.", "No celular, nas abas OS e Nota Fiscal os quadros do topo ficaram pequenos e, junto com a busca e o filtro, ficam parados no topo enquanto a lista rola.", "Aba OS: o topo ficou igual ao da Nota Fiscal, com os quadros Total de OS, Aguardando início do processo, Aguardando pagamento e Pago (clique num quadro para ver só aquela coluna) e uma busca por OS, local, prestador, serviço ou NF.", "Nota Fiscal: o filtro de status ganhou cor para chamar atenção (amarelo forte em Aguardando início do processo, vermelho em Vencidas, amarelo claro em Aguardando pagamento, verde em Pagas).", "A aba Nota Fiscal agora sempre abre mostrando as notas em Aguardando início do processo. Para ver as outras, é só trocar o filtro ou clicar nos quadros do topo.", "Planilha: a última coluna ficou larga, então dá para rolar para o lado até a coluna Valor NF (ou qualquer outra) ficar logo ao lado do Prestador.", "Ao anexar o arquivo de uma NF, abre uma mensagem pronta (prestador, serviço, OS, NF, datas, valor e arquivos) com os botões Copiar, Abrir no WhatsApp e Abrir no e-mail. Na aba Nota Fiscal, o botão Mensagem de cada nota abre a mesma janela.", "Nota Fiscal: o topo (título, números, busca e filtro) fica parado e só a lista de notas rola.", "Nota Fiscal: o valor total da nota aparece em dólar (US$) quando a OS é em dólar; antes aparecia sempre em R$.", "O app passou a se chamar Controle de Notas Falcon 900 PT-LBM.", "Planilha: ao rolar para o lado, ficam paradas as colunas Data da OS, OS, Local e Prestador.", "Planilha: quando a OS não tem quantidade, a unidade (un, L, kg) fica oculta. Para escolher, passe o mouse ou clique na célula.", "Planilha: o balão de observação ficou num laranja mais claro."]], ["2026-12-05", ["As colunas Data da OS e OS (e o cabeçalho) ficam fixas com qualquer zoom da planilha e em qualquer navegador. O zoom agora aumenta ou diminui as letras e as colunas da própria planilha, sem usar o zoom do navegador.", "No quadro da aba OS, a primeira coluna ganhou o título Aguardando início do processo, como as outras duas."]], ["2026-12-04", ["Anexar NF na planilha voltou a funcionar: o botão Anexar NF (e o de ver os arquivos) abre com um clique, também no celular. Antes ele não respondia, e clicar duas vezes marcava ou desmarcava a NF recebida sem querer.", "Anexar foto pelo celular voltou a funcionar: fotos do iPhone (HEIC), fotos grandes e arquivos que chegavam sem tipo agora são convertidos para JPEG antes de enviar. Se uma foto não abrir, aparece o motivo e o que fazer.", "Os números e textos da planilha ficaram maiores (letra 18).", "As colunas da planilha ficaram mais juntas: cada uma tem só a largura do que está escrito nela.", "Para esconder ou mostrar as abas, clique no avião azul do logo, no alto do menu. Saiu o botão que ficava ao lado do título.", "O topo da planilha ficou compacto, em duas linhas: na de cima o título, os contadores (Aguardando início, Aguardando pagamento e Pago) e os botões; na de baixo a busca e os filtros.", "Observação: o balão laranja fica numa coluna só de ícones, logo depois do Valor NF, e ao clicar nele aparece o texto da observação. A coluna Observação, quando aberta, ficou com a cor normal da planilha.", "Zoom na planilha: os botões − e + aumentam ou diminuem (de 60% a 160%), e clicar no número volta para 100%. Também funciona com Ctrl + rodinha do mouse em cima da planilha. O zoom escolhido fica salvo neste aparelho."]], ["2026-11-17", ["Os centavos dos valores entram certo também no celular: em alguns teclados o número ia para o lugar errado (1500,75 virava 150.075,00 ou um número enorme). Agora o campo funciona com qualquer teclado, com vírgula ou ponto.", "A tabela ficou com cara de tabela de verdade: sem número nas linhas, sem as setinhas e sem os ícones de calendário. O campo de edição só aparece ao passar o mouse ou clicar na célula."]], ["2026-11-15", ["A planilha ganhou visual de tabela: sem as letras das colunas e sem a grade do Excel, com cabeçalho escuro e linhas alternadas.", "A letra da tabela ficou maior e mais nítida (fonte Inter)."]], ["2026-11-10", ["A caixa de Observação começa sempre fechada e fecha sozinha ao clicar fora dela.", "A OS excluída some na hora da planilha e não reaparece.", "Ajustar à tela encolhe a planilha só até um tamanho legível; o que não couber dá para rolar para o lado."]], ["2026-11-09", ["Nova coluna Confirmação do serviço na planilha, logo depois do Recebimento da nota fiscal: Pendente ou Confirmado (em roxo), com o nome de quem confirmou e a data. Também aparece na OS e no Excel."]], ["2026-11-05", ["Discriminação virou uma lista de serviços: escolha um ou vários, e cada um aparece ao lado. Em \"Outro serviço…\" dá para criar um novo.", "Anexe o arquivo da nota fiscal direto na planilha (Anexar NF / Ver NF) e nos detalhes da OS.", "Caixa de Observação que abre e fecha na planilha, na OS e na nota fiscal. A coluna Observação da planilha pode ser ocultada.", "Novidades: esta lista com todas as atualizações do site.", "Aba Nota Fiscal: filtro por Processo de pagamento pendente, Pago e Pagamento pendente, e o status do pagamento em cada nota.", "Os cartões de nota fiscal não mostram mais a lista de serviços.", "No quadro da aba OS, cada cartão mostra Data / Prestador de serviço / Local.", "Saíram as caixas de legenda acima da planilha.", "A coluna Observação da planilha fica logo depois de Valor NF.", "Dá para anexar vários arquivos da nota fiscal na mesma OS, escolhendo vários de uma vez ou anexando mais depois.", "A janela de arquivos ficou mais larga e mostra o nome inteiro de cada arquivo.", "Os cartões da aba Nota Fiscal mostram os arquivos anexados, com o nome inteiro e o botão Ver, e dá para anexar dali.", "Saiu o Total geral da aba Nota Fiscal.", "Nº da OS e da NF começam em 000000 e os números digitados entram pela direita (427 vira 000427).", "O Valor da NF vem igual ao Valor da OS; se for diferente, é só digitar o valor da nota.", "A coluna Observação começa oculta (botão Mostrar observações). Linhas com observação mostram um balão no número da linha.", "A linha da planilha fica mais destacada ao passar o mouse ou editar.", "Administradores podem excluir uma OS direto na planilha (botão Excluir na linha, com confirmação).", "Clicar na Discriminação da planilha abre a lista de serviços numa janela para mudar ali mesmo.", "A coluna Observação volta a começar oculta para todos.", "Anexar arquivo não marca mais a NF como recebida: ela fica recebida quando o número da NF é preenchido ou quando alguém marca.", "Planilha com painéis congelados, como no Excel: o cabeçalho fica fixo ao rolar para baixo e as colunas Data da OS e OS ficam fixas ao rolar para o lado.", "Apagar o número da NF (deixando 000000) volta o status para Aguardando a nota fiscal.", "Datas da planilha só com números e ano de 2 dígitos (05/11/26); para digitar, 051126.", "Local, Prestador e Discriminação ficam da largura do nome; a Observação cresce para mostrar o texto todo.", "No celular só o cabeçalho fica congelado.", "Excluir OS e Remover arquivo pedem confirmação com SIM e VOLTAR.", "A OS excluída some da planilha na hora, sem precisar atualizar a página.", "A discriminação escrita nas OS antigas passou a ser o item da Discriminação, e os 13 serviços que vinham marcados por padrão saíram."]], ["2026-11-04", ["Valores mostram o ,00 enquanto você digita, com o ponto do milhar aparecendo na hora.", "A coluna Data da OS passou a ser a primeira da planilha.", "Números de OS e de nota fiscal sempre com 6 dígitos (011 vira 000011).", "Valor unitário com 6 casas depois da vírgula, quantidade com ponto no milhar e valores zerados como 0,00.", "OS em ordem de data, da mais recente para a mais antiga. O mesmo número de OS pode ser usado mais de uma vez."]], ["2026-11-03", ["Filtros na planilha: Nota fiscal, Início do processo, Pagamento, Prestador, Mês da OS e Moeda.", "Planilha com 3 status (Recebimento da nota fiscal, Início do processo e Pagamento) e legenda das cores.", "Recebimento da nota fiscal pode ser marcado com um clique, mesmo antes de lançar a nota.", "Aba OS com quadro de pagamento e cards do topo: Aguardando a nota fiscal, Aguardando o início do processo de pagamento e Pendente de pagamento.", "Saíram o check Ciente e a linha TOTAL. Confirmado virou Processo de pagamento.", "Notas fiscais passam a ser criadas só pela aba Nota Fiscal, com anexo do arquivo (PDF ou foto).", "Datas aceitam o ano com 2 dígitos (26 vira 2026) e a planilha ficou mais compacta.", "Novas fotos de fundo e no menu das abas.", "Site ligado ao banco de dados: login com senha e as mesmas OS em todos os aparelhos.", "Número da OS editável, valor em real ou dólar, valor unitário e perfil Desenvolvedor."]], ["2026-10-30", ["Foto do jato no fundo da página.", "Planilha: Ajustar à tela, maximizar e esconder as abas.", "Checks de confirmação e pagamento na planilha e na OS.", "Quantidade com unidade (unidade, litros ou quilos).", "Aba Equipe para criar contas, aba Monitor e histórico de ações.", "Login com troca de senha no primeiro acesso e vencimento da nota fiscal."]], ["2026-10-29", ["Primeira versão: planilha de OS, nota fiscal e geração de Excel."]]];
 const novVista=()=>{ try{ return localStorage.getItem("cs-novidades")||""; }catch(_){ return ""; } };
 const novChave=()=>NOVIDADES[0][0]+"|"+NOVIDADES[0][1].length;
 function marcarNovidades(){ $("#novoBadge").hidden=novVista()===novChave(); }
@@ -2676,17 +2742,17 @@ $("#formNova").addEventListener("submit",e=>{
 // --- Excel ---
 let downloads=null;
 // linhas da aba Notas fiscais, com o TOTAL (Excel e PDF)
-function dadosNfs(){
+function dadosNfs(oss=items,avs=notas){
   const nfs=[
-    ...items.filter(it=>numNf(it.nf?.numero)).map(it=>({"NF nº":it.nf.numero,"Tipo":"OS "+it.numero,"Data da NF":dataBR(it.nf.data),"Vencimento":it.nf.vencimento?dataBR(it.nf.vencimento):"","Local":it.aeroporto,"Prestador de serviço":it.prestador||"","Discriminação":discrTxt(it),"Serviços":it.checklist.map(c=>c.t).join("; "),"Valor (R$)":valorNf(it)})),
-    ...notas.map(a=>({"NF nº":a.numero,"Tipo":osDe(a)?"OS "+osDe(a).numero:"Avulsa","Data da NF":dataBR(a.data),"Vencimento":a.vencimento?dataBR(a.vencimento):"","Local":a.aeroporto||"","Prestador de serviço":a.prestador||"","Discriminação":a.obs||"","Serviços":(a.servicos||[]).join("; "),"Valor (R$)":Number(a.valor)||0}))
+    ...oss.filter(it=>numNf(it.nf?.numero)).map(it=>({"NF nº":it.nf.numero,"Tipo":"OS "+it.numero,"Data da NF":dataBR(it.nf.data),"Vencimento":it.nf.vencimento?dataBR(it.nf.vencimento):"","Local":it.aeroporto,"Prestador de serviço":it.prestador||"","Discriminação":discrTxt(it),"Serviços":it.checklist.map(c=>c.t).join("; "),"Valor (R$)":valorNf(it)})),
+    ...avs.map(a=>({"NF nº":a.numero,"Tipo":osDe(a)?"OS "+osDe(a).numero:"Avulsa","Data da NF":dataBR(a.data),"Vencimento":a.vencimento?dataBR(a.vencimento):"","Local":a.aeroporto||"","Prestador de serviço":a.prestador||"","Discriminação":a.obs||"","Serviços":(a.servicos||[]).join("; "),"Valor (R$)":Number(a.valor)||0}))
   ];
   nfs.push({"NF nº":"TOTAL","Valor (R$)":nfs.reduce((s,l)=>s+l["Valor (R$)"],0)});
   return nfs;
 }
 // linhas da aba Serviços (Excel e PDF)
-function dadosServicos(){
-  return items.map(it=>{
+function dadosServicos(lista=items){
+  return lista.map(it=>{
     return {
       "OS":it.numero, "Data da OS":dataBR(it.data), "Local":it.aeroporto,
       "Prestador de serviço":it.prestador||"",
@@ -2716,7 +2782,7 @@ function gerarPlanilha(){
   for(let r=1;r<=r3.e.r;r++){ const c=ws3[XLSX.utils.encode_cell({r,c:8})]; if(c) c.z='"R$" #,##0.00'; }
   XLSX.utils.book_append_sheet(wb,ws3,"Notas fiscais");
   // nome da aba do Excel: sem os caracteres que o Excel recusa e sem repetir o nome de outra aba
-  let nomeAba=rot("titulo").replace(/[\\\/?*:\[\]]/g,"-").replace(/^'+|'+$/g,"").trim().slice(0,31)||"Hangar Helisul";
+  let nomeAba=rot("titulo").replace(/[\\\/?*:\[\]]/g,"-").replace(/^'+|'+$/g,"").trim().slice(0,31)||"Helisul";
   if(wb.SheetNames.some(n=>n.toLowerCase()===nomeAba.toLowerCase())) nomeAba=(nomeAba.slice(0,24)+" (Hangar)");
   XLSX.utils.book_append_sheet(wb,planilhaDespesas(),nomeAba);
   return XLSX.write(wb,{bookType:"xlsx",type:"array"});
@@ -2769,7 +2835,8 @@ const carregaJs=src=>new Promise((ok,erro)=>{const s=document.createElement("scr
 const libsDoPdf=()=>libsPdf||(libsPdf=(window.jspdf?.jsPDF?Promise.resolve():carregaJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"))
   .then(()=>window.jspdf.jsPDF.API.autoTable?null:carregaJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"))
   .catch(e=>{libsPdf=null;throw e;}));
-function gerarPdf(){
+// sel: o que a pessoa marcou na janela do PDF (ids de OS, de notas fiscais e de linhas da Helisul)
+function gerarPdf(sel,imprimir){
   const {jsPDF}=window.jspdf, doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a3"}), W=doc.internal.pageSize.getWidth();
   const nB=(v,c=2)=>v===""||v==null?"":Number(v).toLocaleString("pt-BR",{minimumFractionDigits:c,maximumFractionDigits:c});
   const est={theme:"grid",startY:26,margin:{left:8,right:8},styles:{fontSize:7.5,cellPadding:1.4,lineColor:[214,221,230],lineWidth:.1,overflow:"linebreak"},
@@ -2780,7 +2847,7 @@ function gerarPdf(){
     doc.setFontSize(9);doc.text(sub,W-12,13,{align:"right"});doc.setTextColor(20); };
   const hoje=new Date().toLocaleDateString("pt-BR");
   // Serviços
-  const L=dadosServicos(), NUM={"Qtd.":[2],"Valor unitário":[6],"Valor da OS":[2],"Valor da NF (R$)":[2]};
+  const L=dadosServicos(items.filter(it=>sel.os.has(it.id))), NUM={"Qtd.":[2],"Valor unitário":[6],"Valor da OS":[2],"Valor da NF (R$)":[2]};
   if(L.length){
     const cab=Object.keys(L[0]);
     secao("Serviços (OS)",`${L.length} OS · gerado em ${hoje}`);
@@ -2789,43 +2856,91 @@ function gerarPdf(){
       columnStyles:Object.fromEntries(cab.map((k,j)=>[j,k in NUM?{halign:"right"}:k==="Discriminação"?{cellWidth:60}:{}]))});
   }
   // Notas fiscais (a última linha é o TOTAL)
-  const N=dadosNfs();
+  const N=dadosNfs(items.filter(it=>sel.nf.has(it.id)),notas.filter(a=>sel.nf.has(a.id)));
   if(N.length>1){
     const cab=["NF nº","Tipo","Data da NF","Vencimento","Local","Prestador de serviço","Discriminação","Serviços","Valor (R$)"], tot=N[N.length-1];
-    secao("Notas fiscais",`${N.length-1} notas · gerado em ${hoje}`);
+    secao("Notas fiscais",`${N.length-1} ${N.length===2?"nota":"notas"} · gerado em ${hoje}`);
     doc.autoTable({...est,head:[cab],body:N.slice(0,-1).map(l=>cab.map(k=>k==="Valor (R$)"?nB(l[k]):String(l[k]??""))),
       foot:[cab.map((k,j)=>j===0?"TOTAL":k==="Valor (R$)"?nB(tot[k]):"")],columnStyles:{8:{halign:"right"}}});
   }
   // Hangar Helisul: data, NF, bruto, impostos, líquido, crédito e saldo, da mais antiga para a mais nova
-  const D=despOrdem(despesas);
+  // o Saldo de cada linha é o mesmo da tela (conta todas as linhas); com só uma parte marcada, o TOTAL soma as marcadas e não mostra saldo
+  const T=despOrdem(despesas), D=T.filter(d=>sel.hel.has(d.id));
   if(D.length){
     let saldo=0, tb=0, tl=0, tc=0;
-    const body=D.map(d=>{ const b=brutoDe(d), l=liqDesp(d), c=credDe(d); saldo+=c-l; tb+=b; tl+=l; tc+=c;
-      return [dataBR(d.data),d.nf||(c&&!b?"Crédito":""),b?nB(b):"",b?nB(Number(d.imp)||0,2)+"%":"",b?nB(l):"",c?nB(c):"",nB(saldo)]; });
-    secao(rot("titulo"),`${D.length} lançamentos · gerado em ${hoje}`);
+    const body=T.flatMap(d=>{ const b=brutoDe(d), l=liqDesp(d), c=credDe(d); saldo+=c-l; if(!sel.hel.has(d.id)) return []; tb+=b; tl+=l; tc+=c;
+      return [[dataBR(d.data),d.nf||(c&&!b?"Crédito":""),b?nB(b):"",b?nB(Number(d.imp)||0,2)+"%":"",b?nB(l):"",c?nB(c):"",nB(saldo)]]; });
+    secao(rot("titulo"),`${D.length} ${D.length===1?"lançamento":"lançamentos"} · gerado em ${hoje}`);
     doc.autoTable({...est,styles:{...est.styles,fontSize:9},head:[[rot("data"),rot("nf"),rot("bruto"),rot("imp"),rot("liq"),rot("cred"),rot("saldo")]],body,
-      foot:[["TOTAL","",nB(tb),"",nB(tl),nB(tc),nB(saldo)]],columnStyles:{2:{halign:"right"},3:{halign:"right"},4:{halign:"right"},5:{halign:"right"},6:{halign:"right"}}});
+      foot:[["TOTAL","",nB(tb),"",nB(tl),nB(tc),D.length===T.length?nB(saldo):""]],columnStyles:{2:{halign:"right"},3:{halign:"right"},4:{halign:"right"},5:{halign:"right"},6:{halign:"right"}}});
   }
   const n=doc.internal.getNumberOfPages();
   for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Controle de Notas Falcon 900 PT-LBM · página ${i} de ${n}`,W-12,doc.internal.pageSize.getHeight()-6,{align:"right"});}
+  if(imprimir) doc.autoPrint();
   return doc.output("arraybuffer");
 }
-$("#btnPdf").addEventListener("click",async()=>{
-  if(!items.length && !despesas.length){ notice("Não há solicitações nem despesas para exportar."); return; }
-  const b=$("#btnPdf"), nome=`controle-servicos-aereos-${new Date().toISOString().slice(0,10)}.pdf`;
-  b.disabled=true; b.textContent="Gerando PDF…";
+// --- janela do PDF: marcar um, vários ou todos os itens; dá para juntar itens das três listas ---
+const pdfSel={os:new Set(),nf:new Set(),hel:new Set()}; let pdfAba="os";
+const PDF_LISTAS={
+  os:()=>items.map(it=>({id:it.id,t:`OS ${it.numero||"sem número"}`,d:it.data,m:[it.prestador,it.aeroporto,discrTxt(it)],v:it.valorOs,moeda:moedaDe(it)})),
+  nf:()=>[...items.filter(it=>numNf(it.nf?.numero)).map(it=>({id:it.id,t:"NF "+it.nf.numero,d:it.nf.data,m:["OS "+it.numero,it.prestador,it.aeroporto],v:valorNf(it),moeda:moedaDe(it)})),
+    ...notas.map(a=>({id:a.id,t:"NF "+(a.numero||"sem número"),d:a.data,m:[osDe(a)?"OS "+osDe(a).numero:"Avulsa",a.prestador,a.aeroporto],v:a.valor,moeda:a.moeda||(osDe(a)?moedaDe(osDe(a)):"BRL")}))].sort((x,y)=>String(y.d||"").localeCompare(String(x.d||""))),
+  hel:()=>despOrdem(despesas).reverse().map(d=>{ const c=credDe(d)&&!brutoDe(d); return {id:d.id,t:d.nf?"NF "+d.nf:c?rot("cred"):"Sem NF",d:d.data,m:[c?"":rot("bruto")],v:c?credDe(d):brutoDe(d),moeda:"BRL"}; })
+};
+function pdfVisiveis(){
+  const q=$("#pdfBusca").value.trim().toLowerCase();
+  return PDF_LISTAS[pdfAba]().filter(x=>!q||[x.t,dataBR(x.d),...x.m].join(" ").toLowerCase().includes(q));
+}
+// só contam os itens que ainda existem (alguém pode ter excluído um enquanto a janela estava aberta)
+const pdfMarcados=k=>PDF_LISTAS[k]().filter(x=>pdfSel[k].has(x.id)).length;
+function pdfConta(){
+  const n={os:pdfMarcados("os"),nf:pdfMarcados("nf"),hel:pdfMarcados("hel")}, tot=n.os+n.nf+n.hel;
+  document.querySelectorAll("#pdfAbas button").forEach(b=>{ const k=b.dataset.pdfAba; b.setAttribute("aria-pressed",String(k===pdfAba)); b.textContent={os:"OS",nf:"Notas fiscais",hel:rot("titulo")}[k]+(n[k]?` (${n[k]})`:""); });
+  const vis=pdfVisiveis(), todos=vis.length>0&&vis.every(x=>pdfSel[pdfAba].has(x.id));
+  $("#pdfTodos").textContent=todos?"Desmarcar todos":"Marcar todos"; $("#pdfTodos").disabled=!vis.length;
+  $("#pdfConta").textContent=tot?`${tot} ${tot===1?"item marcado":"itens marcados"}`:"Marque o que vai no PDF";
+  $("#pdfBaixar").disabled=$("#pdfImprimir").disabled=!tot;
+}
+function pdfLista(){
+  const vis=pdfVisiveis();
+  $("#pdfItens").innerHTML=vis.length?vis.map(x=>`<label><input type="checkbox" value="${esc(x.id)}" ${pdfSel[pdfAba].has(x.id)?"checked":""}><span class="tx"><b>${esc(x.t)}</b> · ${esc(x.d?dataBR(x.d):"sem data")}<small>${esc(x.m.filter(Boolean).join(" · "))}</small></span><span class="vl">${x.moeda==="USD"?"US$":"R$"} ${valorTxt(Number(x.v)||0)}</span></label>`).join(""):`<p class="sub" style="margin:0;padding:16px">Nada encontrado.</p>`;
+  pdfConta();
+}
+$("#btnPdf").addEventListener("click",()=>{
+  if(!items.length && !despesas.length && !notas.length){ notice("Não há solicitações nem despesas para exportar."); return; }
+  Object.values(pdfSel).forEach(x=>x.clear());
+  pdfAba=view==="despesas"?"hel":view==="notas"?"nf":"os"; $("#pdfBusca").value=""; erroLogin("#pdfErro","");
+  $("#pdfImprimir").hidden=!!window.claude; // dentro do claude.ai só dá para baixar
+  pdfLista(); $("#dlgPdf").showModal(); $("#pdfItens").scrollTop=0;
+  libsDoPdf().catch(()=>{}); // já vai carregando o gerador
+});
+$("#pdfAbas").addEventListener("click",e=>{ const b=e.target.closest("[data-pdf-aba]"); if(b){ pdfAba=b.dataset.pdfAba; $("#pdfBusca").value=""; pdfLista(); $("#pdfItens").scrollTop=0; } });
+$("#pdfBusca").addEventListener("input",pdfLista);
+$("#pdfItens").addEventListener("change",e=>{ pdfSel[pdfAba][e.target.checked?"add":"delete"](e.target.value); pdfConta(); });
+$("#pdfTodos").addEventListener("click",()=>{ const vis=pdfVisiveis(), on=!vis.every(x=>pdfSel[pdfAba].has(x.id)); vis.forEach(x=>pdfSel[pdfAba][on?"add":"delete"](x.id)); pdfLista(); });
+$("#pdfFechar").addEventListener("click",()=>$("#dlgPdf").close());
+async function fazerPdf(imprimir){
+  const b=$(imprimir?"#pdfImprimir":"#pdfBaixar"), txt=b.textContent, nome=`controle-servicos-aereos-${new Date().toISOString().slice(0,10)}.pdf`;
+  // a aba da impressão abre já no clique, senão o navegador bloqueia
+  const janela=imprimir?window.open("","_blank"):null;
+  if(imprimir&&!janela){ erroLogin("#pdfErro","O navegador bloqueou a nova aba. Libere os pop-ups deste site ou use Baixar PDF."); return; }
+  $("#pdfBaixar").disabled=$("#pdfImprimir").disabled=true; b.textContent="Gerando…"; erroLogin("#pdfErro","");
   try{
-    await libsDoPdf(); const dados=gerarPdf();
+    await libsDoPdf(); const dados=gerarPdf(pdfSel,imprimir);
     if(window.claude){
       const dl=downloads||await window.claude.use("downloads").catch(()=>null);
-      if(!dl){ notice("O download de arquivos não está disponível nesta visualização."); return; }
-      downloads=dl; await dl.save({filename:nome,data:dados}); notice(""); return;
+      if(!dl){ erroLogin("#pdfErro","O download de arquivos não está disponível nesta visualização."); return; }
+      downloads=dl; await dl.save({filename:nome,data:dados}); $("#dlgPdf").close(); return;
     }
-    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([dados],{type:"application/pdf"})); a.download=nome;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000); notice("");
-  }catch(e){ if(e?.code==="declined") return; console.error(e); notice("Não deu para gerar o PDF agora. Confira a internet e tente de novo."); }
-  finally{ b.disabled=false; b.textContent="Gerar PDF"; }
-});
+    const url=URL.createObjectURL(new Blob([dados],{type:"application/pdf"}));
+    if(janela) janela.location.href=url;
+    else { const a=document.createElement("a"); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(()=>URL.revokeObjectURL(url),60000); $("#dlgPdf").close();
+  }catch(e){ janela?.close(); if(e?.code==="declined") return; console.error(e); erroLogin("#pdfErro","Não deu para gerar o PDF agora. Confira a internet e tente de novo."); }
+  finally{ b.textContent=txt; pdfConta(); }
+}
+$("#pdfBaixar").addEventListener("click",()=>fazerPdf(false));
+$("#pdfImprimir").addEventListener("click",()=>fazerPdf(true));
 
 // --- login ---
 const SESSAO="cs-sessao", SESSAO_HORAS=12;
@@ -3145,7 +3260,7 @@ setView(view);
   },()=>{});
   db.doc("config/rotulosHangar").onSnapshot(s=>{
     const r=s.exists?s.data():null;
-    if(r&&typeof r==="object"){ rotulos={...ROT_PADRAO,...r}; aplicarRotulos(); if(!despFocada()) renderDespesas(); }
+    if(r&&typeof r==="object"){ rotulos={...ROT_PADRAO,...r}; if(rotulos.titulo==="Hangar Helisul") rotulos.titulo=ROT_PADRAO.titulo; /* nome antigo da aba, salvo junto com os outros */ aplicarRotulos(); if(!despFocada()) renderDespesas(); }
   },()=>{});
   db.doc("config/checklist").onSnapshot(s=>{
     const l=s.exists?s.data().itens:null;
