@@ -3,6 +3,8 @@
 Página para registrar ordens de serviço em aeroportos.
 
 - **Planilha**: todas as OS em uma tabela editável (data, aeroporto, discriminação, checklist, status, nota fiscal e valor), com busca, filtros (ano, mês, prestador, discriminação, nota fiscal, início do processo, pagamento e moeda) e total. O filtro **Ano** usa a data da OS e, com um ano escolhido, o filtro **Mês** mostra só os meses daquele ano; o filtro **Discriminação** mostra as OS que têm o serviço escolhido.
+- **Prestador**: dois cliques no nome, na planilha, abrem um menu para mudar o nome (em todas as OS e notas fiscais dele, com aviso de quantas) ou filtrar a planilha por ele. Para trocar o prestador de uma OS só, use o lápis da linha.
+- **Arquivos anexados**: o botão **Renomear** muda o nome do arquivo na OS, na Nota Fiscal e no Hangar Helisul; o final (.pdf, .jpg) não muda.
 - **OS**: cada ordem de serviço com data, local, prestador, valor, discriminação e checklist com OK.
 - **Checklist padrão**: Comissaria, Transporte VIP, Reabastecimento, Atendimento VIP, Hangar, Taxa aeroportuária, Locação, Limpeza de QTU, Manutenção, Internet, Suporte técnico, Telefonia e Banco de dados. Itens novos podem ser salvos para as próximas solicitações.
 - **Nº da OS**: digitado na criação (já vem sugerido o próximo número) e editável depois na OS e na planilha; o mesmo número pode ser usado em mais de uma OS.

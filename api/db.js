@@ -170,7 +170,7 @@ async function rota(b, auth, ip) {
   // com a senha provisória, a conta só pode trocar a senha
   if (eu.trocarSenha) throw new Erro(403, "Troque a senha provisória antes de continuar.");
 
-  if (financeiro(eu) && (op === "anexar" || op === "excluirAnexo")) throw new Erro(403, "Seu perfil só pode alterar o Início do processo e o Pagamento.");
+  if (financeiro(eu) && (op === "anexar" || op === "excluirAnexo" || op === "renomearAnexo")) throw new Erro(403, "Seu perfil só pode alterar o Início do processo e o Pagamento.");
   if (op === "anexar") {
     const tipo = String(b.tipo || ""), nome = String(b.nome || "arquivo").slice(0, 200);
     if (!TIPOS_ANEXO.has(tipo)) throw new Erro(400, "Envie um PDF ou uma foto (JPG, PNG ou WEBP).");
@@ -185,6 +185,13 @@ async function rota(b, auth, ip) {
     const r = await sql`select nome, tipo, encode(dados, 'base64') as dados from anexos where id = ${String(b.id || "")}`;
     if (!r.length) throw new Erro(404, "Arquivo não encontrado.");
     return r[0];
+  }
+  if (op === "renomearAnexo") {
+    const nome = String(b.nome || "").trim().slice(0, 200);
+    if (!nome) throw new Erro(400, "Digite um nome para o arquivo.");
+    const r = await sql`update anexos set nome = ${nome} where id = ${String(b.id || "")} returning id`;
+    if (!r.length) throw new Erro(404, "Arquivo não encontrado.");
+    return { ok: true };
   }
   if (op === "excluirAnexo") {
     const r = await sql`select por from anexos where id = ${String(b.id || "")}`;
