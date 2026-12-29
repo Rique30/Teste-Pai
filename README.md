@@ -28,6 +28,24 @@ A API lê a conexão da variável `DATABASE_URL` (criada pela integração Neon 
 - **Sessões**: trocar ou resetar a senha derruba as sessões abertas daquela conta, e remover a conta derruba todas.
 - **Cabeçalhos de segurança** (`vercel.json`): CSP, proteção contra o site ser aberto dentro de outro (clickjacking), HSTS, `nosniff` e Permissions-Policy.
 
+## IA e outros sistemas (MCP e API de notas)
+
+Na aba **Equipe → Conexões de IA**, o administrador cria uma conexão por aplicativo e recebe um endereço com a chave, mostrado uma única vez. Quem tem a chave **consulta, adiciona e altera notas fiscais**; não exclui nada nem mexe em contas. Cada mudança entra no histórico como `IA · <nome da conexão>`. **Desligar** corta o acesso na hora.
+
+**MCP** (`api/mcp.js`): endereço `https://controle-de-notas-ptlbm.vercel.app/api/mcp?chave=<chave>`, ou sem `?chave=` e com o cabeçalho `Authorization: Bearer <chave>`. Ferramentas: `listar_notas`, `ver_nota`, `listar_os`, `criar_nota` e `alterar_nota`. No Claude: Configurações → Conectores → Adicionar conector personalizado.
+
+**API** (`api/notas.js`), sempre com `Authorization: Bearer <chave>`:
+
+| Pedido | O que faz |
+| --- | --- |
+| `GET /api/notas` | Lista as notas. Filtros: `busca`, `de`, `ate`, `vencidas=true`, `limite` |
+| `GET /api/notas?id=os:abc` | Uma nota |
+| `GET /api/notas?listar=os&sem_nota=true` | OS, para achar o `os_id` |
+| `POST /api/notas` | Adiciona. Numa OS: `{"os_id","numero","data","vencimento","valor"}`. Avulsa: sem `os_id` e com `prestador` |
+| `PATCH /api/notas?id=os:abc` | Altera só os campos enviados |
+
+Regras (em `lib/notas.js`): datas em `AAAA-MM-DD` e valor como número. Numa OS, a nota fica na própria OS e só mudam número, datas e valor. Número repetido do mesmo prestador é recusado, a não ser com `permitir_repetida: true`.
+
 ### Variáveis da Vercel
 
 - `DATABASE_URL`: conexão com o banco Neon. Já configurada pela integração Neon da Vercel.

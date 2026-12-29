@@ -6,6 +6,7 @@
 // derruba as sessões abertas daquela conta.
 import { neon } from "@neondatabase/serverless";
 import crypto from "node:crypto";
+import { listarChaves, criarChave, revogarChave } from "../lib/chaves.js";
 
 const URL_DB = process.env.HANGAR_DB_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 export const sql = URL_DB ? neon(URL_DB) : null;
@@ -37,6 +38,10 @@ export const iniciar = () => (pronto ??= (async () => {
   await criar(() => sql`create table if not exists tentativas (
     chave text primary key, falhas integer not null default 0,
     desde timestamptz not null default now(), bloqueado_ate timestamptz)`);
+  // chaves de acesso da IA (MCP e API de notas): só o hash fica guardado
+  await criar(() => sql`create table if not exists chaves_ia (
+    id text primary key, nome text not null, hash text not null unique, final text not null, por text not null,
+    criado timestamptz not null default now(), usado timestamptz, revogado timestamptz)`);
 })().catch(e => { pronto = null; throw e; }));
 const ANEXO_MAX = 3 * 1024 * 1024; // 3 MB (o limite de envio da Vercel é 4,5 MB, e o arquivo vai em base64)
 const TIPOS_ANEXO = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
@@ -194,6 +199,15 @@ async function rota(b, auth, ip) {
     if (!gestor(eu) && r[0].por !== email) throw new Erro(403, "Só quem anexou ou um administrador pode remover o arquivo.");
     await sql`delete from anexos where id = ${String(b.id || "")}`;
     return { ok: true };
+  }
+
+  if (op === "listarChaves" || op === "criarChave" || op === "revogarChave") {
+    if (!gestor(eu)) throw new Erro(403, "Só administradores cuidam das conexões de IA.");
+    if (op === "listarChaves") return { chaves: await listarChaves() };
+    if (op === "revogarChave") { await revogarChave(String(b.id || "")); return { ok: true }; }
+    const nome = String(b.nome || "").trim().slice(0, 60);
+    if (!nome) throw new Erro(400, "Dê um nome para a conexão.");
+    return { chave: await criarChave(nome, eu.nome || email) };
   }
 
   const coll = String(b.c || "");
